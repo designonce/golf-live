@@ -1,0 +1,13 @@
+{
+  "name": "golf-live",
+  "owner": {
+    "name": "Design Once"
+  },
+  "plugins": [
+    {
+      "name": "design-once",
+      "source": "./plugins/design-once",
+      "description": "Installs golf, the CAD command for agents, and runs golf setup to install the skills for this session."
+    }
+  ]
+}

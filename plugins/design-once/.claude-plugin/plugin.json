@@ -1,0 +1,9 @@
+{
+  "name": "design-once",
+  "description": "Installs golf, the CAD command for agents, and runs golf setup to install the skills for this session.",
+  "author": {
+    "name": "Design Once"
+  },
+  "homepage": "https://github.com/designonce/golf-live",
+  "license": "MIT OR Apache-2.0"
+}
