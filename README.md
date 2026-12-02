@@ -1,116 +1,75 @@
-# golf-mcp releases
+# golf-live
 
-This repository holds the published wheels of `golf-mcp`. `golf-mcp` runs golf CAD scripts in Python
-for an agent. It is a command line, `golf`, and an MCP server with the same commands.
+golf runs CAD scripts for agents. The design-once plugin supplies five skills: `golf` (the entry
+point), `design-once` (installation and channels), `golf-cad`, `golf-review` and `golf-pages`. The
+plugin installs golf; it does not contain the executable. The plugin and golf must come from
+compatible builds.
 
-Each release has two kinds of wheel:
+## Install the plugin
 
-- `golf_mcp-<version>-py3-none-any.whl`: the launcher. It gives the `golf` command.
-- `golf_mcp_<platform>-<version>-py3-none-<tag>.whl`: one wheel for each platform. It holds the
-  `golf` executable, the `golf_py` extension and the worker.
+Choose a channel before adding its marketplace:
 
-The launcher lists each platform wheel with its release URL and an environment marker. pip and uv
-download only the wheel for your platform.
+| Channel          | Marketplace repository and branch                     | Golf installed by that plugin          |
+| ---------------- | ----------------------------------------------------- | -------------------------------------- |
+| Full (default)   | `designonce/golf-live` (default branch)               | The exact PyPI release in `golf.json`  |
+| Nightly          | `designonce/golf-live`, branch `nightly`              | The dated nightly build in `golf.json` |
+| Developer branch | `designonce/golf-live`, branch `plugin/branch-<name>` | The branch build in `golf.json`        |
 
-## Latest release
+In **Claude Code**, add the chosen branch as a plugin marketplace using `/plugin marketplace add`
+(use `designonce/golf-live` for full, or select the `nightly` or `plugin/branch-<name>` ref of that
+repository). Then install `design-once` from that marketplace with
+`/plugin install design-once@golf-live` and choose a scope. In **the Claude app** (web, desktop or
+mobile), open Customize → Plugins → Add → Add marketplace, select that repository and branch, then
+add `design-once`. Remote Claude uses an artifact page; Claude Code running locally can open a local
+live page.
 
-Read [latest.json](https://github.com/designonce/golf-mcp/releases/download/latest/latest.json)
-for the latest published version, including release candidates. This stable URL is updated when a
-release is published. The manifest includes:
+In **Codex** (app or CLI), add the same channel's Codex plugin marketplace
+(`.agents/plugins/marketplace.json` in that branch) and install `design-once` from it. If your Codex
+installation cannot add a marketplace, install golf and use `golf init --skills-dir .agents/skills`
+to copy the same skills into the project. Codex on the user's machine can use the local live page; a
+remote Codex workspace uses a Site only after the user agrees to create it. ChatGPT Chat cannot run
+golf.
 
-- `version` and `tag`: the release version and GitHub tag.
-- `launcher`: the launcher wheel URL to use with uv or pip.
-- `wheels`: all wheel URLs for that release.
-- `install`: ready-to-run installation commands.
+Ask the agent to model or check a part. If golf is missing, the design-once skill offers to install
+the exact build specified by its `golf.json`. It will not silently replace a working golf. With a
+supplied model, the agent opens it in a full-screen renderer before doing a review or running
+optional setup. `golf setup --check` is available for diagnostics; setup is not required for CAD
+commands. Existing 0.1.x plugin users should update the plugin and run their usual golf CAD command
+in each project; the first non-read-only golf command retires recorded old project-installed skills.
+Setup is optional, for diagnostics or a required Site route.
 
-Use the manifest instead of copying a version-pinned URL from an old example. To pin a particular
-release, keep its `launcher` URL; the platform dependencies will come from that same release.
+## Change channels or update
 
-## Platforms
+**Switch the plugin marketplace first**, then install golf using the *new plugin's*
+`design-once/golf.json`. Do not install nightly golf while the full plugin is still active. Remove
+or uninstall the old `design-once` plugin from its old marketplace in the host's Plugins panel (in
+Claude Code, `/plugin` → Installed, uninstall the old copy), then remove the old marketplace if it
+is no longer used. Add/select the new branch's marketplace and install its `design-once` plugin
+before asking it to install the golf build named in that plugin's `golf.json`. Avoid leaving two
+copies of `design-once` enabled. For example, to switch from full to nightly, remove the full
+plugin, add the `nightly` marketplace, install its plugin and ask
+`/design-once:design-once nightly`. Reverse these steps to return to full. Branch releases may
+expire; if one is gone, update the branch plugin or switch to nightly.
 
-| Platform       | Wheel tag               |
-| -------------- | ----------------------- |
-| Linux x86_64   | `manylinux_2_39_x86_64` |
-| Windows x86_64 | `win_amd64`             |
+Marketplace auto-update is **off by default**. To get a newer build without changing channels,
+update that marketplace manually in Claude Code using `/plugin marketplace update golf-live` (or the
+marketplace's update control in `/plugin`), then update/reinstall `design-once` from it; in the
+Claude app or Codex, use the marketplace's update control and update the installed plugin. Check the
+updated `golf.json` before choosing to change the installed golf. You may enable auto-update in the
+host's marketplace settings if you want future plugin updates automatically. A newer installed golf
+is not replaced without your choice.
 
-Python 3.11 or newer is necessary.
+## Releases
 
-## Install
+| Release                | What it names                                                             |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Full                   | A final PyPI release                                                      |
+| `v<version>.dev<time>` | One tested development build                                              |
+| `nightly`              | The latest published development build; dated builds are kept for 30 days |
+| `branch-<name>`        | A developer's branch build, removed after the branch merges               |
+| `latest`               | Legacy release candidate; no longer updated                               |
 
-First resolve the latest launcher URL (POSIX shell; Python 3.11+ is required):
-
-```sh
-golf_wheel_url="$(python3 -c 'import json, urllib.request; print(json.load(urllib.request.urlopen("https://github.com/designonce/golf-mcp/releases/download/latest/latest.json"))["launcher"])')"
-```
-
-Install `golf` as a command with uv:
-
-```sh
-uv tool install "$golf_wheel_url"
-```
-
-To replace an existing tool installation with the latest release:
-
-```sh
-uv tool install --force "$golf_wheel_url"
-```
-
-Or with pip, into the active environment:
-
-```sh
-python3 -m pip install --upgrade "$golf_wheel_url"
-```
-
-To run it once without installing it, use `uvx --from <URL> golf`:
-
-```sh
-uvx --from "$golf_wheel_url" golf --help
-```
-
-On Windows, open `latest.json` and use its `launcher` URL directly in the same uv or pip command.
-
-Do not use `uvx --with <wheel> golf`. That command gets a package named `golf` from PyPI.
-
-## Use
-
-Start a project in the current folder, then run a script and draw its parts:
-
-```sh
-golf init
-golf run part.py --label first
-golf render
-```
-
-`golf init` writes `golf_project.json`, the skills for agents and a section in `AGENTS.md` that lists
-them. The skills go in `.agents/skills/`: `golf-cad` (modelling), `golf-review` (reviewing a design)
-and `golf-report` (a report page with a 3D walkthrough). If the project has a `.claude/` folder,
-each skill is also linked into `.claude/skills/` for Claude Code. `--skills-dir` writes them to
-another folder.
-
-`golf docs` lists the documentation, and `golf docs <section>` prints a section as markdown.
-`golf export glb` writes `assembly.glb`, every part in one file, as well as a file for each part.
-
-## Use as an MCP server
-
-The MCP server keeps the current parts loaded between commands. It is useful when an agent runs many
-versions of a design. For Claude Code, put this in `.mcp.json` at the project's root. Other clients
-take the same `mcpServers` entry in their MCP settings.
-
-```json
-{
-  "mcpServers": {
-    "golf": {
-      "command": "golf",
-      "args": ["serve"]
-    }
-  }
-}
-```
-
-This uses the `golf` command installed above. Refresh its installation from `latest.json` when
-upgrading.
-
-For a uvx-based configuration, use `"command": "uvx"` and
-`"args": ["--from", "<launcher URL from latest.json>", "golf", "serve"]`. Replace the placeholder
-with the manifest's actual `launcher` URL and refresh it when upgrading. MCP settings do not expand
-shell variables such as `$golf_wheel_url`.
+Release metadata includes the version, platform build IDs and source commit. Golf runs on Linux
+x86_64 (glibc 2.34 or later) and Windows x64 with Python 3.11 or later. Each plugin's `golf.json`
+gives the matching golf version, build ID and install command. Compare build IDs, not only version
+strings, when checking a build.

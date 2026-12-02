@@ -1,0 +1,10 @@
+{
+  "name": "golf-live",
+  "plugins": [
+    {
+      "source": "./plugins/design-once",
+      "policy": "public",
+      "category": "productivity"
+    }
+  ]
+}
