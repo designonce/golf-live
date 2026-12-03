@@ -1,11 +1,11 @@
 {
-  "version": "0.1.0.dev20261202231622",
+  "version": "0.1.0.dev20261203032539",
   "build_id": {
-    "linux": "ef8b6dc83b081cad1a31a01c91cf6232",
-    "windows": "27d62d8e54b6f333afc9cb957b451fbc"
+    "linux": "89a764f58e63953494b74bbe2dc7f0d4",
+    "windows": "ed27a4fc690ea07a06e6045d15dec390"
   },
   "channel": "nightly",
   "protocol": "5",
-  "install": "uv tool install --force 'https://github.com/designonce/golf-live/releases/download/v0.1.0.dev20261202231622/design_once-0.1.0.dev20261202231622-py3-none-any.whl'",
-  "commit": "937de23e23f8caac76f5ffe77cd9de1523b35b66"
+  "install": "uv tool install --force 'https://github.com/designonce/golf-live/releases/download/v0.1.0.dev20261203032539/design_once-0.1.0.dev20261203032539-py3-none-any.whl'",
+  "commit": "f038b9b74dce5135aac7a608b61a4c2a7655317b"
 }

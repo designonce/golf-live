@@ -31,11 +31,11 @@
    not a fault in the model; the part is drawn without it and is not written as STL.
 
 4. To find what to change, `inspect` a part for its faces, edges and vertices with their ids, kinds
-   and sizes (or `summary` for counts by kind), and `render` views with `highlight` set to the ids
-   in question. The part those faces belong to is drawn see-through and the faces solid, so a face
-   inside it shows; `opaque` keeps a part solid. With `show_hidden_edges`, `render` also draws the
-   edges behind faces as dashed lines, as an engineering drawing does, so holes and pockets show
-   from any side.
+   and sizes, and the ends of a face's marks (or `summary` for counts by kind), and `render` views
+   with `highlight` set to the ids in question. The part those faces belong to is drawn see-through
+   and the faces solid, so a face inside it shows; `opaque` keeps a part solid. With
+   `show_hidden_edges`, `render` also draws the edges behind faces as dashed lines, as an
+   engineering drawing does, so holes and pockets show from any side.
 
    A `render` view is a name (`front`, `back`, `left`, `right`, `top`, `bottom`, `iso`) or a vector.
    A vector is the direction the camera looks along, not where it stands: `[0, 0, -1]` looks down at
