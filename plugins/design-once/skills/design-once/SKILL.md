@@ -1,92 +1,104 @@
 ---
 name: design-once
-description: Installs golf, the CAD command for agents, and sets it up for this session. Use when the user wants to design, change, check or review parts or STEP files with golf, or says design-once or golf CAD.
+description: Installs, updates or switches golf between full, nightly and branch releases. Use when golf is missing, the user requests an update or channel, or says design-once. Not for modelling, checking or reviewing parts with a working golf; use golf instead.
+when_to_use: Install golf when the command is missing; change an existing installation's release channel only on the user's request.
 ---
 
 # design-once
 
-golf runs CAD scripts for agents. This skill installs it and hands over to `golf setup`, which
-checks what this session can do and installs the skills for it.
+The plugin supplies the skills. Use [golf](../golf/SKILL.md) for the model and first frame;
+`golf setup --check` checks page capabilities on request or after failure. Run installation in the
+main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or ChatGPT Work.
 
-Before anything else, look at the kind of session:
+1. Run `golf --version`. It prints `<version> (build <id>, protocol <n>, channel <channel>)`; an
+   unpackaged build may print `build none`. Read `golf.json` **next to this SKILL.md** if present.
+   The source plugin has none: in a development checkout, skip the plugin/build check. Published
+   JSON contains `version`, `build_id` (`linux` and/or `windows`), `channel`, `protocol`, `install`
+   (the exact install command), `commit`, and, on moving channels, `install_fallback` (the exact
+   GitHub release backup). `golf context` also reports `channel`. Select the current platform's
+   build id; do not infer it from the version. A `"source": "init"` JSON belongs to copied skills,
+   not a plugin; it has a single `build_id`, `channel` and `protocol`.
 
-- **A Claude chat** (claude.ai or the Claude app; not Cowork, not Claude Code). Show the user
-  [cowork.png](cowork.png) (next to this file; it points out the Cowork button in a new chat), tell
-  them this first, and go on only if they say to: "golf should not be used in a Claude chat. Its
-  review pages need about a dozen supporting files, but a chat can publish only one file. Setup can
-  give you files, not pages. For pages, start a new chat in Cowork mode: open a new chat and select
-  Cowork in the message box. For the live page, use Claude Code in the desktop app or the CLI. Do
-  you want me to go on here anyway?" After their yes, give `golf setup` in step 5
-  `--harness claude-chat --anyway` too.
-- **ChatGPT Chat.** Tell the user "ChatGPT Chat is not supported; use Codex or ChatGPT Cowork.", and
-  stop: it cannot use skills or install golf.
+2. If the version line lacks channel or protocol (older golf), stop. Otherwise compare the platform
+   build id, channel and protocol with `golf.json`:
 
-1. Run this in the main session, not a subagent: the live page wakes only the main session.
+   | Installed golf                                                                           | Action                                                                                                                                                                                                                            |
+   | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Same build id, channel and protocol                                                      | Continue.                                                                                                                                                                                                                         |
+   | Different id, same channel and protocol                                                  | Say in one line that the build differs; continue, using `golf docs` for version-specific references.                                                                                                                              |
+   | Different channel or protocol; or no channel or protocol in an older golf's version line | Stop. Offer: install the **exact** golf from this plugin's `golf.json`; switch the plugin to the channel matching installed golf; or continue with `golf docs` only for modelling and review (page work needs a matching plugin). |
 
-2. Choose the channel from how this skill was started:
+   For a mismatch with `"source": "init"`, rerun `golf init` to refresh copied skills instead of
+   updating a plugin. Compare its single build id rather than a platform id. Never change a working
+   golf without the user's choice. If JSON is present but the platform id is missing, or golf
+   reports `build none`, do not claim a match: offer the same choices. If golf is missing, offer
+   installation from this plugin; in a development checkout with no JSON, offer full
+   (`uv tool install design-once`) instead.
 
-   - `full`, the release on PyPI: the default, when the skill was started with no argument
-     (`/design-once`) or by a request to use golf.
-   - `nightly`, the newest build of golf's main branch on GitHub: when the argument is `nightly`
-     (`/design-once nightly`), or the user asks for nightly, a candidate or a pre-release.
-   - `branch-<name>`, a developer's build of one branch on GitHub: when the argument is a release
-     name such as `branch-foo` (`/design-once branch-foo`), or the user names one ("use the
-     branch-foo release"). Use the name exactly as given.
+3. For a requested channel (`full`, `nightly`, or `branch-<name>`), **switch the plugin marketplace
+   first**; do not install nightly golf under a full plugin. Each channel has its own branch of
+   `designonce/golf-live`: default branch for full, `nightly` for nightly, `plugin/branch-<name>`
+   for branch releases. Remove the old `design-once` plugin first so two copies cannot compete; then
+   add/select the new marketplace branch and install its `design-once` plugin. In Claude Code, use
+   `/plugin` → Installed to uninstall, `/plugin marketplace add` with the chosen repository/ref,
+   then `/plugin install design-once@golf-live`. In the Claude app use Customize → Plugins → Add
+   marketplace; in Codex use that branch's plugin marketplace. Read **the new plugin's** `golf.json`
+   before offering to install its golf. If the channel already matches, keep the plugin and
+   installed golf unless the user asked to update or replace them.
 
-   In Claude Code, the plugin command is `/design-once:design-once`: use
-   `/design-once:design-once nightly` or `/design-once:design-once branch-foo` there. A channel the
-   project recorded before (`setup.channel` in `golf_project.json`) does not change this choice:
-   step 5 records the new one.
+4. Marketplace auto-update is off by default. For an update on the same channel, in Claude Code run
+   `/plugin marketplace update golf-live` (or use `/plugin`'s update control), then update/reinstall
+   `design-once`; in the Claude app or Codex use the marketplace update control and update the
+   plugin. Read its updated `golf.json` and ask before replacing golf. An expired branch build or an
+   unavailable/different exact branch build cannot be installed: say the build is no longer
+   available and offer updating the branch plugin or switching to nightly; do not silently install
+   the current branch pointer.
 
-3. Run `golf --version` and `golf setup --help`. Go to step 5 when both work and the install fits
-   the channel. For `full`: a final version (no `dev`, `rc`, `alpha` or `beta`). For `nightly` and
-   `branch-<name>` (the release name, `<tag>`): the build id in `golf --version` equals
-   `builds.linux` (Linux) or `builds.windows` (Windows) in
-   `https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json`. A dev version alone
-   does not say which release it came from. Otherwise install as in step 4.
+5. After the user chooses installation, run the selected plugin JSON's `install` command exactly (it
+   includes `--force`); verify `golf --version` against its platform `build_id`. Without JSON, use
+   `uv tool install design-once` for full. For a requested moving channel in a development checkout,
+   set `<tag>` to `nightly` or `branch-<name>` and fetch both release pointers:
 
-4. Install golf (substitute the named release for `branch-foo`). `--force` replaces a golf that is
-   already installed, from any channel:
+   ```sh
+   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json"
+   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.txt"
+   ```
 
-   | Channel      | Shell      | Command                                                                                                                       |
-   | ------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-   | `full`       | any        | `uv tool install --force design-once`                                                                                         |
-   | `nightly`    | sh         | `uv tool install --force "$(curl -fsSL https://github.com/designonce/golf-live/releases/download/nightly/nightly.txt)"`       |
-   | `nightly`    | PowerShell | `uv tool install --force (irm https://github.com/designonce/golf-live/releases/download/nightly/nightly.txt).Trim()`          |
-   | `branch-foo` | sh         | `uv tool install --force "$(curl -fsSL https://github.com/designonce/golf-live/releases/download/branch-foo/branch-foo.txt)"` |
-   | `branch-foo` | PowerShell | `uv tool install --force (irm https://github.com/designonce/golf-live/releases/download/branch-foo/branch-foo.txt).Trim()`    |
+   In PowerShell use `irm` with the same URLs. Check that the JSON's `tag` is the requested channel,
+   and that the `.txt` command's channel index and exact version match the JSON's `install` and
+   `version`. With user consent, run the displayed `.txt` command as a command, without `eval`,
+   `Invoke-Expression` or another install wrapper. Do not claim an exact plugin match. Verify the
+   platform build id against `builds.linux` or `builds.windows` in the release's `<tag>.json`, not
+   just `.dev` or `setup.channel`. Try the installer in the sandbox first; go outside only for a
+   write/network failure. Golf requires CPython 3.11 or newer and supports Linux x86_64 (glibc
+   2.34+) and Windows x64; on other systems or without a shell, explain and stop. No unconditional
+   `golf setup --help`.
 
-   In the Claude desktop app on Windows (`CLAUDE_CODE_ENTRYPOINT` is `claude-desktop`), first set
-   uv's two folders, in the shell that runs the install. Do the same whenever uv says
-   `Missing expected target directory for Python minor version link`: the app keeps what its
-   commands write under `AppData` in a store of its own, where uv's link does not lead.
+   On a moving channel, use `install_fallback` from the same JSON **only** if the Pages index at
+   `designonce.github.io` cannot be reached because of DNS or connection failure, or an explicit
+   block of `designonce.github.io`. Tell the developer: “The package index at designonce.github.io
+   was blocked; I used the exact GitHub release backup.” A reachable 404, missing version,
+   incompatible wheel, bad hash or invalid metadata is not a reachability failure: stop installation
+   without fallback. Never select a newer build or another channel instead. Full has no fallback.
 
-   | Shell      | First                                                                                                         |
-   | ---------- | ------------------------------------------------------------------------------------------------------------- |
-   | PowerShell | `$env:UV_PYTHON_INSTALL_DIR = "$env:USERPROFILE\.uv\python"; $env:UV_TOOL_DIR = "$env:USERPROFILE\.uv\tools"` |
-   | sh         | `export UV_PYTHON_INSTALL_DIR="$USERPROFILE/.uv/python" UV_TOOL_DIR="$USERPROFILE/.uv/tools"`                 |
+6. Continue with [the first-model steps](../golf/SKILL.md) without setup. If Site creation is
+   approved or a page route needs diagnosis, run `golf setup --channel <channel>` when a channel was
+   explicitly selected, or `golf setup --check` for diagnostics. Follow only the Site reply's `next`
+   action; do not reread skills already loaded even if a setup reply lists them in `read_first`. The
+   plugin already has the skills; do not install project skills from setup's reply.
 
-   `golf` then runs with neither variable set. A later `uv tool` command needs both again: if uv
-   says `design-once` is not installed, set them and run the command again.
+## If installation fails
 
-   - If uv says a `golf` from `golf-mcp` or `golf-live` is installed already, run
-     `uv tool uninstall golf-mcp` or `uv tool uninstall golf-live`, respectively, then install
-     again.
-   - With no `uv`, install it with its one-line installer from https://docs.astral.sh/uv/, or use
-     `pip install --user` with the same package or URL.
-   - If `golf` is then not found, run `uv tool update-shell`, or add the folder uv printed to
-     `PATH`, and tell the user.
-   - Do not use `uvx`: it puts nothing on `PATH`, so later `golf` commands would fail or run another
-     `golf`.
-   - golf runs on Linux x86_64 (glibc 2.34 or later) and Windows x64. On macOS or another system,
-     tell the user golf does not run there yet, and stop.
-   - With no shell at all, tell the user golf needs a code execution environment, and stop.
-   - Upgrade (`uv tool upgrade design-once` for `full`, or the nightly or named branch command
-     again) only when the user asks or `golf context` says a newer version or build is out.
-
-5. In the project folder, run `golf setup --channel <channel>` and do what it prints, step by step,
-   running `golf setup` again as it says, until it says setup is complete. Run the install and setup
-   in the sandbox first. The install needs network access to PyPI or GitHub. Run a command outside
-   the sandbox only if the install or setup fails with a write or network error, or setup tells you
-   to. Do not use golf's other commands before setup is complete. Then show the user the table in
-   its `summary` as it is, and read the skills it names.
+- In Claude desktop on Windows (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`), or if uv says
+  `Missing expected target directory for Python minor version link`, set `UV_PYTHON_INSTALL_DIR` and
+  `UV_TOOL_DIR` to absolute paths in the Windows user's home *in the shell actually running uv*,
+  then retry. For PowerShell:
+  `$env:UV_PYTHON_INSTALL_DIR = "$env:USERPROFILE\.uv\python"; $env:UV_TOOL_DIR = "$env:USERPROFILE\.uv\tools"`.
+  In sh, use absolute paths appropriate to that shell; do not assume `$USERPROFILE` is a POSIX path.
+  Set them again for later `uv tool` commands if uv cannot see the installed tool; `golf` itself
+  needs neither variable.
+- If uv is missing, ask the user to install uv. `pip install --user` with the same package/URL is an
+  **exception** only if uv cannot be used; externally managed Python can reject it and its script
+  directory may not be on `PATH`.
+- If `golf` is not found after installation, run `uv tool update-shell` or add uv's printed tools
+  directory to `PATH`; tell the user. Do not use `uvx`: it does not put `golf` on `PATH`.

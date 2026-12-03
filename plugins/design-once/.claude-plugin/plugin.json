@@ -1,6 +1,7 @@
 {
   "name": "design-once",
-  "description": "Installs golf, the CAD command for agents, and runs golf setup to install the skills for this session.",
+  "version": "0.2.0",
+  "description": "Ships skills for CAD work and installs or updates golf, the CAD command for agents.",
   "author": {
     "name": "Design Once"
   },
