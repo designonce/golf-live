@@ -7,7 +7,7 @@
     {
       "name": "design-once",
       "source": "./plugins/design-once",
-      "description": "Installs golf, the CAD command for agents, and runs golf setup to install the skills for this session."
+      "description": "Ships skills for CAD work and installs or updates golf, the CAD command for agents."
     }
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0.dev20261203053743",
+  "build_id": {
+    "linux": "c8ece566fe5a696c4cc41250d5124406",
+    "windows": "757711e3f75503cd48e51d3e4d0bc328"
+  },
+  "channel": "branch-ttfv",
+  "protocol": "5",
+  "install": "uv tool install --force --index-url https://designonce.github.io/golf-live/branch-ttfv/simple/ 'design-once==0.1.0.dev20261203053743'",
+  "install_fallback": "uv tool install --force 'https://github.com/designonce/golf-live/releases/download/branch-ttfv/design_once-0.1.0.dev20261203053743-py3-none-any.whl'",
+  "commit": "9b051d260e724d22869a610670b33156bfca45f2"
+}
