@@ -63,8 +63,8 @@ For the first STEP import, use the script and timeout in
 [golf's first-frame instructions](../golf/SKILL.md); for later imports, use
 `import_step_file(path).fork_parts()` and `show` each part. The run reply's `step_imports` reports
 repairs. Open surfaces are sheets, not solids; read [Files](reference/api.md#files) for sewing and
-thickening. `import_cad_file(path)` also reads other CAD formats; Parasolid-based formats can use
-`parasolid_importer="golf_xt"`. Inspect the import's `warnings()` for omitted faces or components.
+thickening. `import_cad_file(path)` reads Parasolid, SolidWorks, Solid Edge and NX files with golf's
+reader. Inspect the import's `warnings()` for omitted faces or components.
 
 ## Recover and deliver
 

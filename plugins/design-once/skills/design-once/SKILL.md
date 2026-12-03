@@ -14,9 +14,10 @@ main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or
    unpackaged build may print `build none`. Read `golf.json` **next to this SKILL.md** if present.
    The source plugin has none: in a development checkout, skip the plugin/build check. Published
    JSON contains `version`, `build_id` (`linux` and/or `windows`), `channel`, `protocol`, `install`
-   (the exact install command) and `commit`. `golf context` also reports `channel`. Select the
-   current platform's build id; do not infer it from the version. A `"source": "init"` JSON belongs
-   to copied skills, not a plugin; it has a single `build_id`, `channel` and `protocol`.
+   (the exact install command), `commit`, and, on moving channels, `install_fallback` (the exact
+   GitHub release backup). `golf context` also reports `channel`. Select the current platform's
+   build id; do not infer it from the version. A `"source": "init"` JSON belongs to copied skills,
+   not a plugin; it has a single `build_id`, `channel` and `protocol`.
 
 2. If the version line lacks channel or protocol (older golf), stop. Otherwise compare the platform
    build id, channel and protocol with `golf.json`:
@@ -55,19 +56,30 @@ main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or
 
 5. After the user chooses installation, run the selected plugin JSON's `install` command exactly (it
    includes `--force`); verify `golf --version` against its platform `build_id`. Without JSON, use
-   `uv tool install design-once` for full; for a requested moving channel in a development checkout,
-   use the release index and launcher below, but do not claim an exact plugin match:
+   `uv tool install design-once` for full. For a requested moving channel in a development checkout,
+   set `<tag>` to `nightly` or `branch-<name>` and fetch both release pointers:
 
-   | Shell      | Moving release (`<tag>` = `nightly` or `branch-<name>`)                                                     |
-   | ---------- | ----------------------------------------------------------------------------------------------------------- |
-   | sh         | `uv tool install "$(curl -fsSL https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.txt)"` |
-   | PowerShell | `uv tool install (irm https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.txt).Trim()`    |
+   ```sh
+   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json"
+   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.txt"
+   ```
 
-   Only add `--force` for this fallback when the user requested replacement. Verify the platform
-   build id against `builds.linux` or `builds.windows` in the release's `<tag>.json`, not just
-   `.dev` or `setup.channel`. Try the installer in the sandbox first; go outside only for a
-   write/network failure. Golf supports Linux x86_64 (glibc 2.34+) and Windows x64; on other systems
-   or without a shell, explain and stop. No unconditional `golf setup --help`.
+   In PowerShell use `irm` with the same URLs. Check that the JSON's `tag` is the requested channel,
+   and that the `.txt` command's channel index and exact version match the JSON's `install` and
+   `version`. With user consent, run the displayed `.txt` command as a command, without `eval`,
+   `Invoke-Expression` or another install wrapper. Do not claim an exact plugin match. Verify the
+   platform build id against `builds.linux` or `builds.windows` in the release's `<tag>.json`, not
+   just `.dev` or `setup.channel`. Try the installer in the sandbox first; go outside only for a
+   write/network failure. Golf requires CPython 3.11 or newer and supports Linux x86_64 (glibc
+   2.34+) and Windows x64; on other systems or without a shell, explain and stop. No unconditional
+   `golf setup --help`.
+
+   On a moving channel, use `install_fallback` from the same JSON **only** if the Pages index at
+   `designonce.github.io` cannot be reached because of DNS or connection failure, or an explicit
+   block of `designonce.github.io`. Tell the developer: “The package index at designonce.github.io
+   was blocked; I used the exact GitHub release backup.” A reachable 404, missing version,
+   incompatible wheel, bad hash or invalid metadata is not a reachability failure: stop installation
+   without fallback. Never select a newer build or another channel instead. Full has no fallback.
 
 6. Continue with [the first-model steps](../golf/SKILL.md) without setup. If Site creation is
    approved or a page route needs diagnosis, run `golf setup --channel <channel>` when a channel was
@@ -85,9 +97,8 @@ main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or
   In sh, use absolute paths appropriate to that shell; do not assume `$USERPROFILE` is a POSIX path.
   Set them again for later `uv tool` commands if uv cannot see the installed tool; `golf` itself
   needs neither variable.
-- If uv reports an old `golf-mcp` or `golf-live` owning `golf`, uninstall that named uv tool before
-  installing. If uv is missing, ask the user to install uv. `pip install --user` with the same
-  package/URL is an **exception** only if uv cannot be used; externally managed Python can reject it
-  and its script directory may not be on `PATH`.
+- If uv is missing, ask the user to install uv. `pip install --user` with the same package/URL is an
+  **exception** only if uv cannot be used; externally managed Python can reject it and its script
+  directory may not be on `PATH`.
 - If `golf` is not found after installation, run `uv tool update-shell` or add uv's printed tools
   directory to `PATH`; tell the user. Do not use `uvx`: it does not put `golf` on `PATH`.

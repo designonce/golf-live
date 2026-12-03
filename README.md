@@ -34,9 +34,7 @@ Ask the agent to model or check a part. If golf is missing, the design-once skil
 the exact build specified by its `golf.json`. It will not silently replace a working golf. With a
 supplied model, the agent opens it in a full-screen renderer before doing a review or running
 optional setup. `golf setup --check` is available for diagnostics; setup is not required for CAD
-commands. Existing 0.1.x plugin users should update the plugin and run their usual golf CAD command
-in each project; the first non-read-only golf command retires recorded old project-installed skills.
-Setup is optional, for diagnostics or a required Site route.
+commands. Setup is optional, for diagnostics or a required Site route.
 
 ## Change channels or update
 
@@ -61,15 +59,33 @@ is not replaced without your choice.
 
 ## Releases
 
-| Release                | What it names                                                             |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Full                   | A final PyPI release                                                      |
-| `v<version>.dev<time>` | One tested development build                                              |
-| `nightly`              | The latest published development build; dated builds are kept for 30 days |
-| `branch-<name>`        | A developer's branch build, removed after the branch merges               |
-| `latest`               | Legacy release candidate; no longer updated                               |
+| Release                | What it names                                                          |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Full                   | A final PyPI release                                                   |
+| `v<version>.dev<time>` | One tested development build                                           |
+| `nightly`              | The latest published development build; main builds are kept unchanged |
+| `branch-<name>`        | A developer's branch build, removed after the branch merges            |
 
-Release metadata includes the version, platform build IDs and source commit. Golf runs on Linux
-x86_64 (glibc 2.34 or later) and Windows x64 with Python 3.11 or later. Each plugin's `golf.json`
-gives the matching golf version, build ID and install command. Compare build IDs, not only version
-strings, when checking a build.
+Each development build has five wheel assets in its release: a launcher, two platform wheels and two
+self-contained `design-once` wheels, plus `release.json`. Main builds are kept unchanged; a branch
+release keeps the current and previous builds, and its index lists only retained assets. The branch
+index is removed with the branch release. Each self-contained compressed wheel must be at most
+95,000,000 bytes, below PyPI's 100 MB per-file limit.
+
+Full installs the exact `design-once` version from PyPI; a moving channel's `golf.json` names an
+exact version on the GitHub Pages package index at
+`https://designonce.github.io/golf-live/nightly/simple/` or
+`https://designonce.github.io/golf-live/branch-<name>/simple/`. Pages contains HTML links to GitHub
+release wheels, not wheel files. The exact launcher from that release is a backup: use the JSON's
+`install_fallback` only when Pages cannot be reached (DNS, connection failure, or an explicit block
+of `designonce.github.io`). Stop without fallback on a reachable 404, missing version, incompatible
+wheel, bad hash or invalid metadata. Tell the developer when the backup was used.
+
+For manual installation, fetch
+`https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json` and the matching
+`<tag>.txt` (with `curl -fsSL` or PowerShell `irm`). Check that the JSON's `tag` matches the
+requested channel and that the command in the `.txt` names its exact `version` and `install` index.
+With permission to install, run that command directly, without `eval`, `Invoke-Expression` or
+another `uv tool install` wrapper. The JSON supplies the restricted backup. Verify the platform
+build ID, not only the version string. Golf runs on Linux x86_64 (glibc 2.34 or later) and Windows
+x64 with Python 3.11 or later.

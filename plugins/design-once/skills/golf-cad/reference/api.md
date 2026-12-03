@@ -512,14 +512,12 @@ the file's product tree: a `Group` of each assembly's components, named as the f
 editable parts. Use `fork_part(i)` for one and `num_parts()` for the count. These methods also work
 on groups and transfer imports.
 
-`import_cad_file(path, parasolid_importer="cadmpeg")` reads any other CAD file. By default it reads
-what cadmpeg reads (CATIA, NX, Creo, Inventor, SolidWorks, Solid Edge, Rhino, IGES, STEP and more)
-and gives a `StepImport` of golf parts built from what cadmpeg decodes. With
-`parasolid_importer="golf_xt"`, golf's own Parasolid reader reads Parasolid (`.x_t`, `.x_b`,
-`.xmt_txt`, `.xmt_bin`), SolidWorks parts (`.sldprt`), Solid Edge parts (`.par`, `.psm`) and NX
-parts (`.prt`) instead. A SolidWorks assembly (`.sldasm`) is always read by golf's reader, which
-places its components and reads them from the files in the assembly's folder. Faces that could not
-be built, and components that could not be read, are left out and named in `warnings()`.
+`import_cad_file(path)` gives a `StepImport` from golf's native reader for Parasolid (`.x_t`,
+`.x_b`, `.xmt_txt`, `.xmt_bin`), SolidWorks parts (`.sldprt`) and assemblies (`.sldasm`), Solid Edge
+parts (`.par`, `.psm`) and NX parts (`.prt`, recognized by the file header). Assemblies read
+component files from their folder. Faces that could not be built and components that could not be
+read are left out and named in `warnings()`. Use `import_step_file` for STEP and `import_stl_file`
+for STL.
 
 Reading a STEP file can repair it: a face narrower than the file's tolerance is collapsed to an
 edge, or kept at a tighter tolerance where collapsing it would not join its neighbours; an edge

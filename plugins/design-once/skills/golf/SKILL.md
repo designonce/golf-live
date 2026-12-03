@@ -47,10 +47,11 @@ setup, a capability table or a design review.
    Run `golf run import.py --timeout-script 600` for either script. After the first frame, use
    `golf compare-assemblies OLD NEW` for two STEP revisions to establish identity and placement
    before a shape diff; see [comparison guidance](../golf-review/reference/compare.md). For other
-   supported CAD formats, use `import_cad_file("model.x_t").fork_parts()` instead (replace the
-   path); `import_stl_file("model.stl")` returns a single part to `show`. A script has golf's API in
-   scope; no import statement. On timeout, show a saved partial version only if one exists and label
-   it partial. Otherwise report the timeout, adjust the import or timeout and retry. Never call an
+   supported Parasolid, SolidWorks, Solid Edge or NX files, use
+   `import_cad_file("model.x_t").fork_parts()` instead (replace the path);
+   `import_stl_file("model.stl")` returns a single part to `show`. A script has golf's API in scope;
+   no import statement. On timeout, show a saved partial version only if one exists and label it
+   partial. Otherwise report the timeout, adjust the import or timeout and retry. Never call an
    incomplete assembly complete.
 
 4. Take the route this session supports (host detection precedes choosing a link):

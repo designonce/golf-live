@@ -127,9 +127,9 @@ older definition script; `modifies` and `analyses` are reserved for the script's
   Loading it again loads that version first, then runs the modifier; modifiers can be chained.
   Versions recorded before scripts had kinds are loaded as definitions.
 - A version records files its script imports through golf (`import_step_file`, `import_stl_file`,
-  `import_cad_file`). Each version keeps its own copies of STEP, STL and Parasolid files for
-  restore; plain `open` reads in definitions are not recorded. A later restore reports changed
-  project inputs.
+  `import_cad_file`). It keeps copies of STEP, STL and native CAD inputs for restore where
+  supported; some assembly companion files are not copied. Plain `open` reads in definitions are not
+  recorded. A later restore reports changed project inputs.
 - A definition file target is matched by the script's path from the project folder, so it still
   names the same file after the project folder is moved; the version's script is then run from the
   moved folder.
