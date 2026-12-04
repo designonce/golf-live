@@ -1,11 +1,12 @@
 {
-  "version": "0.2.0",
+  "version": "0.1.0.dev20261204044808",
   "build_id": {
-    "linux": "f9ea25fd94106de1d87feaff634481bc",
-    "windows": "36ba2a8c37a9a48f3365374a728d3fae"
+    "linux": "36eb77169228b49e5bef11695cba7290",
+    "windows": "184cbc63eb6f28fe0be89b6c52e23263"
   },
-  "channel": "full",
+  "channel": "branch-artifact-selection",
   "protocol": "5",
-  "install": "uv tool install --force 'design-once==0.2.0'",
-  "commit": "7138176b5afb4f35d89e298c56a7625b9c2a115d"
+  "install": "uv tool install --force --index-url https://designonce.github.io/golf-live/branch-artifact-selection/simple/ 'design-once==0.1.0.dev20261204044808'",
+  "install_fallback": "uv tool install --force 'https://github.com/designonce/golf-live/releases/download/branch-artifact-selection/design_once-0.1.0.dev20261204044808-py3-none-any.whl'",
+  "commit": "c855dcfb77352fc1fcef197a4dbcf2a1bc8da5cb"
 }

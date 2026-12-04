@@ -88,7 +88,7 @@ selection, dispose its handle **before** the viewer.
 | `version-list.js`                     | `createVersionList({list, followButton, onSelect, onFollow})`; call `render(feed, shownVersion)` on updates. Choosing a version pauses follow; the button resumes it. `versionSummary(entry)` says “No comparison” when no comparison exists.                                 |
 | `diff.js`                             | `hasDiff(model)` tests for diff regions. `createDiff({viewer, model, presenter, controls, legend, before, after, prefix})` switches `show(mode)`, where mode is `'changes'`, `'before'` or `'after'`; controls have `data-mode`. Call `dispose()` before replacing the model. |
 | `system-playback.js`                  | `createSystemPlayback({feed, viewer, container, controls?, panels?, onShow?, onHide?, partModels?})` uses the **same** viewer; see below.                                                                                                                                     |
-| `selection.js`                        | `shareSelection({feed, viewer, presenter, status, button})`; dispose before the viewer; see below.                                                                                                                                                                            |
+| `selection.js`                        | `shareSelection({feed, viewer, presenter, status, button})` adds a status line and button to the share `loadViewer` starts; keep it beside `viewer.js`; see below.                                                                                                            |
 
 For sections, measurements, overlays and offline bundle loading, read
 [Cinema JS API](cinema-api.md). `components/example.js` is an optional **offline** bundle example,
@@ -121,16 +121,23 @@ inline bytes or `partModels`. Signed-out artifact visitors cannot play feed-back
 
 ## Selection sharing
 
-Hosted pages show the feature; decisions and answers go in chat, not page questions or threads.
-Attach `selection.js` after `loadViewer` succeeds and pass status/button elements near the viewer:
+Hosted pages show the feature; decisions and answers go in chat, not page questions or threads. The
+user clicks a face to select it, Shift-clicks to add or remove faces, or drags a box with the left
+button to select every face fully inside it, hidden faces included. Right drag orbits, middle drag
+pans. In a Claude artifact, `loadViewer` with a `feed` shares the selection without more code, and
+`viewer.dispose()` ends the share; the stage does this. `components/selection.js` must be beside
+`components/viewer.js`. To show the selection on the page, add a status line and button to that
+share:
 
 ```js
 import { shareSelection } from './components/selection.js';
-const selection = shareSelection({ feed, viewer: page.viewer, presenter: page.presenter,
+shareSelection({ feed, viewer: page.viewer, presenter: page.presenter,
   status: document.querySelector('#selection-status'),
   button: document.querySelector('#selection-copy') });
-// Before replacing/disposing the viewer: selection.dispose();
 ```
+
+A viewer made with `createViewer` instead of `loadViewer` shares nothing until the page calls
+`shareSelection` for it; dispose that handle before the viewer.
 
 The record has `generation`, `version`, `at`, `selection` (`{part, id?, instance?}`), `omitted`,
 `unsupported`. Whole-part picks have no `id`; `instance` appears when its name differs from its part
