@@ -13,15 +13,16 @@ part you want or attach a STEP file to review.
 claude plugin install design-once --marketplace designonce/golf-live
 ```
 
-#### Claude Desktop
+#### Claude Web/Desktop
 
 1. Open **Plugins** (or **Customize → Plugins** in older versions).
 2. Select **Add → Add marketplace → Add from a repository**.
-3. Paste this repo's url and select **Sync**.
+3. Paste this repo's url.
    ```
    https://github.com/designonce/golf-live
    ```
-4. Open **design-once** and select **Install**.
+4. **Sync automatically**
+5. Open **design-once** and select **Add** (or click the + icon)
 
 ______________________________________________________________________
 
@@ -33,17 +34,27 @@ ______________________________________________________________________
 codex plugin marketplace add designonce/golf-live && codex plugin add design-once@golf-live
 ```
 
-#### ChatGPT
+#### ChatGPT Desktop
+
+> If your organization restricts marketplace sources, ask your admin to allow this repository.
 
 1. Open **Plugins**.
 2. Select **Add** -> **Add a marketplace**.
 3. Paste this repo's url and click **Add marketplace**.
    ```
-   https://github.com/designonce/golf-live
+   https://github.com/designonce/golf-live.git
    ```
-4. Open **golf-live**, then install **design-once**.
+4. **design-once** -> **Install plugin** (or click the + icon)
 
 Use the plugin in **Work** or **Codex** mode.
+
+#### ChatGPT Web
+
+Ask the agent:
+
+```
+Using the plugin creator could you build me a plugin from https://github.com/designonce/golf-live
+```
 
 ______________________________________________________________________
 
