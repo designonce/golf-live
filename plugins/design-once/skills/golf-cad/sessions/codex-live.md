@@ -1,8 +1,8 @@
 # Local page in Codex
 
 Run `golf live open` as a persistent background command where CAD commands run. Its reply gives
-`stage_url` (`http://127.0.0.1:PORT/stage`, default `url`, renderer-only), `full_page_url`
-(`http://127.0.0.1:PORT/`, versions, activity and selection), `browser_reachable`,
+`stage_url` (`http://127.0.0.1:PORT/`, default `url`, renderer-only), `full_page_url`
+(`http://127.0.0.1:PORT/live.html`, saved models, activity and selection), `browser_reachable`,
 `profile: "codex-live"`, and, when applicable, `hook_setup`. When `browser_reachable` is true in a
 local session, give the stage URL immediately and say “Open it.” This checks the server, not the
 user's browser; if they cannot open it, show rendered images in chat. Neither URL contains a token.

@@ -10,14 +10,18 @@ The plugin supplies the skills. Use [golf](../golf/SKILL.md) for the model and f
 `golf setup --check` checks page capabilities on request or after failure. Run installation in the
 main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or ChatGPT Work.
 
+For a hosted ChatGPT project, create or open the Site and obtain its Git checkout before running
+Golf. Ask before creating a Site unless the user already requested one. If the user declines
+hosting, select a local repository. After installation, run `golf init` in the selected repository.
+Pass supplied STEP files on the first init.
+
 1. Run `golf --version`. It prints `<version> (build <id>, protocol <n>, channel <channel>)`; an
    unpackaged build may print `build none`. Read `golf.json` **next to this SKILL.md** if present.
    The source plugin has none: in a development checkout, skip the plugin/build check. Published
    JSON contains `version`, `build_id` (`linux` and/or `windows`), `channel`, `protocol`, `install`
-   (the exact install command), `commit`, and, on moving channels, `install_fallback` (the exact
-   GitHub release backup). `golf context` also reports `channel`. Select the current platform's
-   build id; do not infer it from the version. A `"source": "init"` JSON belongs to copied skills,
-   not a plugin; it has a single `build_id`, `channel` and `protocol`.
+   (the exact install command), `commit`, and, on moving channels, `fallback_release` (the GitHub
+   release metadata URL). `golf context` also reports `channel`. Select the current platform's build
+   id; do not infer it from the version.
 
 2. If the version line lacks channel or protocol (older golf), stop. Otherwise compare the platform
    build id, channel and protocol with `golf.json`:
@@ -28,11 +32,9 @@ main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or
    | Different id, same channel and protocol                                                  | Say in one line that the build differs; continue, using `golf docs` for version-specific references.                                                                                                                              |
    | Different channel or protocol; or no channel or protocol in an older golf's version line | Stop. Offer: install the **exact** golf from this plugin's `golf.json`; switch the plugin to the channel matching installed golf; or continue with `golf docs` only for modelling and review (page work needs a matching plugin). |
 
-   For a mismatch with `"source": "init"`, rerun `golf init` to refresh copied skills instead of
-   updating a plugin. Compare its single build id rather than a platform id. Never change a working
-   golf without the user's choice. If JSON is present but the platform id is missing, or golf
-   reports `build none`, do not claim a match: offer the same choices. If golf is missing, offer
-   installation from this plugin; in a development checkout with no JSON, offer full
+   Never change a working golf without the user's choice. If JSON is present but the platform id is
+   missing, or golf reports `build none`, do not claim a match: offer the same choices. If golf is
+   missing, offer installation from this plugin; in a development checkout with no JSON, offer full
    (`uv tool install design-once`) instead.
 
 3. For a requested channel (`full`, `nightly`, or `branch-<name>`), **switch the plugin marketplace
@@ -54,32 +56,17 @@ main session, not a subagent. ChatGPT Chat cannot install golf: suggest Codex or
    available and offer updating the branch plugin or switching to nightly; do not silently install
    the current branch pointer.
 
-5. After the user chooses installation, run the selected plugin JSON's `install` command exactly (it
-   includes `--force`); verify `golf --version` against its platform `build_id`. Without JSON, use
-   `uv tool install design-once` for full. For a requested moving channel in a development checkout,
-   set `<tag>` to `nightly` or `branch-<name>` and fetch both release pointers:
+5. After the user chooses installation, run the `install` command from the directory containing this
+   skill's `golf.json`. Use a CPython 3.11 or newer interpreter and uv. The bundled
+   `scripts/wheel_cache.py` checks the registry's SHA-256 digest, retains the original wheel for
+   project environments and installs it. Verify `golf --version` against the recorded platform build
+   ID. Linux x86_64 requires glibc 2.34 or newer. Windows x64 is also supported.
 
-   ```sh
-   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json"
-   curl -fsSL "https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.txt"
-   ```
-
-   In PowerShell use `irm` with the same URLs. Check that the JSON's `tag` is the requested channel,
-   and that the `.txt` command's channel index and exact version match the JSON's `install` and
-   `version`. With user consent, run the displayed `.txt` command as a command, without `eval`,
-   `Invoke-Expression` or another install wrapper. Do not claim an exact plugin match. Verify the
-   platform build id against `builds.linux` or `builds.windows` in the release's `<tag>.json`, not
-   just `.dev` or `setup.channel`. Try the installer in the sandbox first; go outside only for a
-   write/network failure. Golf requires CPython 3.11 or newer and supports Linux x86_64 (glibc
-   2.34+) and Windows x64; on other systems or without a shell, explain and stop. No unconditional
-   `golf setup --help`.
-
-   On a moving channel, use `install_fallback` from the same JSON **only** if the Pages index at
-   `designonce.github.io` cannot be reached because of DNS or connection failure, or an explicit
-   block of `designonce.github.io`. Tell the developer: “The package index at designonce.github.io
-   was blocked; I used the exact GitHub release backup.” A reachable 404, missing version,
-   incompatible wheel, bad hash or invalid metadata is not a reachability failure: stop installation
-   without fallback. Never select a newer build or another channel instead. Full has no fallback.
+   If DNS, a connection failure or a host block prevents access to designonce.github.io, the
+   installer tries the moving channel's exact GitHub release. It verifies both the launcher and the
+   platform wheel. Report when this fallback runs. A reachable 404, missing version, incompatible
+   wheel, bad hash or invalid metadata stops installation. In a source checkout without release
+   metadata, use an explicitly supplied development wheel.
 
 6. Continue with [the first-model steps](../golf/SKILL.md) without setup. If Site creation is
    approved or a page route needs diagnosis, run `golf setup --channel <channel>` when a channel was

@@ -1,12 +1,12 @@
 {
-  "version": "0.1.0.dev20261203064723",
+  "version": "0.1.0.dev20261204023945",
   "build_id": {
-    "linux": "47e74703b9041eb38422ad1a618821a6",
-    "windows": "120d303ebbb3e19626aa32dd09b01a98"
+    "linux": "0a7d6133e1a1bc1701d9f81ac49b3122",
+    "windows": "546a3a954957b31f9a427a6e9d344a6c"
   },
   "channel": "nightly",
-  "protocol": "5",
-  "install": "uv tool install --force --index-url https://designonce.github.io/golf-live/nightly/simple/ 'design-once==0.1.0.dev20261203064723'",
-  "install_fallback": "uv tool install --force 'https://github.com/designonce/golf-live/releases/download/v0.1.0.dev20261203064723/design_once-0.1.0.dev20261203064723-py3-none-any.whl'",
-  "commit": "7138176b5afb4f35d89e298c56a7625b9c2a115d"
+  "protocol": "6",
+  "install": "python scripts/wheel_cache.py 0.1.0.dev20261204023945 --install --index https://designonce.github.io/golf-live/nightly/simple/",
+  "fallback_release": "https://api.github.com/repos/designonce/golf-live/releases/tags/v0.1.0.dev20261204023945",
+  "commit": "b83ee286d8dadaa945a1d980e664885937dda5ef"
 }

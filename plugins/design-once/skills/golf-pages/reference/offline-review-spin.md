@@ -16,21 +16,22 @@ user's request and identify any guessed scope: `prepare.py` refuses an empty bri
 
 ```sh
 cp .golf/pages/review/review.py review.py  # or .golf/pages/spin/spin.py spin.py
-golf run review.py --label review > run.json
-golf bundle --out review-models
-python3 .golf/pages/prepare.py review run.json review-models review.json page
+golf build review.py:build --out build/review
+golf analyse review.py:analyse --model build/review > review-analysis.json
+python3 -c 'import json; print(json.dumps(json.load(open("review-analysis.json"))["result"]["page"], indent=2))' > review.json
+golf bundle --model build/review --out review-models
+python3 .golf/pages/prepare.py review review-analysis.json review-models review.json page --model build/review
 ```
 
-For a spin, use `spin/spin.py`, `spin.json` and `prepare.py spin` in place of review. Use a **new**
-bundle and page folder when rerunning. For an earlier version use
-`golf bundle --version N --out review-models` with the **matching run JSON for version N**;
-`prepare.py` requires its `run.version` to match the bundle. It validates the run, model transfer,
-face ids and page data, and writes `index.html`, `publish.json`, runtime and model files. Serve the
-folder over HTTP; for a static handoff, zip the prepared page folder and give it to the user. They
-must serve it over HTTP after extraction; opening `index.html` as a local file may not load the
-models. Check the first view, highlights, diff, fallback images and downloads in a browser; report
-if that check was unavailable. `python3 -m http.server` serves files but provides **no live feed**.
-On hosted pages keep questions and answers in chat, not the offline example's thread UI.
+Edit `review.json` to record findings against the measured geometry. For a spin, substitute `spin`
+for `review` in the commands. Use a new bundle and page folder when rerunning. Preparation checks
+the analysis input fingerprint, the saved geometry, the bundled transfer, face ids and page data,
+and writes `index.html`, `publish.json`, runtime and model files. Serve the folder over HTTP; for a
+static handoff, zip the prepared page folder and give it to the user. They must serve it over HTTP
+after extraction; opening `index.html` as a local file may not load the models. Check the first
+view, highlights, diff, fallback images and downloads in a browser; report if that check was
+unavailable. `python3 -m http.server` serves files but provides **no live feed**. On hosted pages
+keep questions and answers in chat, not the offline example's thread UI.
 
 ## Sweep and evidence specific to these starters
 
