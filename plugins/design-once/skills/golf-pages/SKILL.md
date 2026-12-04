@@ -6,11 +6,11 @@ when_to_use: Use for ‘make a review page,’ ‘step through the changes on a 
 
 # Interactive CAD pages
 
-Follow [golf's first-frame route](../golf/SKILL.md) before composing a page. For a page request
-without new model files, use the current model and a page this session can reuse; ask for files only
-if there is no usable model. With no host session id, use a new page unless the user supplies a URL.
-Ask who can see a requested team page before sharing. The full UI is available with
-`golf live open --full` or `golf page prepare --out page --full-ui`.
+Start a new project with `golf init`. Follow [golf's first-frame route](../golf/SKILL.md) before
+composing a page. For a page request without new model files, use the current model and a page this
+session can reuse; ask for files only if there is no usable model. With no host session id, use a
+new page unless the user supplies a URL. Ask who can see a requested team page before sharing. The
+full UI is available with `golf live open --full` or `golf page prepare --full-ui`.
 
 ## Add what the task needs
 
@@ -20,35 +20,31 @@ Ask who can see a requested team page before sharing. The full UI is available w
    [feed and components](reference/feed-and-components.md) for `openFeed`, the viewer, diff, version
    list, file posts, selection and cleanup.
 
-2. After a checked run, post findings as JSON data, for example:
+2. After checking the saved model, post findings as JSON data, for example:
 
    ```sh
-   printf '%s\n' '{"finding":"Check the bore at the rear"}' | golf live post findings --version 2
-   golf live post simulation --file golf_out/sim/run.json --version 2
+   printf '%s\n' '{"finding":"Check the bore at the rear"}' | golf live post findings
+   golf live post simulation --file build/sim/run.json
    ```
 
-   Use `golf live post findings --version 2 --clear` to withdraw the versioned post. A post updates
-   the same page, including an artifact's `page` send; **do not republish for new findings or
-   files** for signed-in readers. To change markup, scripts or layout on an artifact, prepare the
-   composed entry and its supporting files, add them to `publish.json`, then publish a new version
-   to this session's existing URL, after reading its actual audience; keep its feed and
-   capabilities. Without a host session id, do not reuse a stored URL unless the user supplies it.
-   Open copies reload. A signed-out artifact snapshot refresh requires a requested republish. Do not
-   put secrets in posts: everyone with page access can read them. Handle artifact sends as directed
-   by its session file.
+   Use `golf live post findings --clear` to withdraw the named post. A post updates the same page,
+   including an artifact's `page` send; **do not republish for new findings or files** for signed-in
+   readers. To change markup, scripts or layout on an artifact, edit the files under `pages/`. Run
+   `golf page prepare` and publish a new version to this session's existing URL, after reading its
+   actual audience; keep its feed and capabilities. Without a host session id, do not reuse a stored
+   URL unless the user supplies it. Open copies reload. A signed-out artifact snapshot refresh
+   requires a requested republish. Do not put secrets in posts: everyone with page access can read
+   them. Handle artifact sends as directed by its session file.
 
 3. Check the page in its actual host before giving the link: model, evidence, diff modes, posted
    content, empty/error states and selection if present. If the browser is unavailable, say the
    rendered page was not checked; offer images or files. A static HTTP server alone does not supply
    a live feed.
 
-`golf page prepare` supplies `golf-feed.js`, the runtime and the stage's `components/viewer.js`; it
-does not supply every component to a custom entry. Copy additional modules from
-`.golf/pages/components/` and include custom scripts/components in an artifact's `publish.json`
-before publishing. For a Site sub-page, put the runtime and copied components beside its entry. Page
-helpers live in `.golf/pages/`. `golf page prepare` (or `golf setup`) writes them when missing or
-from another build; prepare also writes the artifact stage folder. No setup gate is required. See
-[offline starters](reference/offline-review-spin.md) if making static files.
+Keep the homepage in `pages/index.html`. Put additional pages in `pages/<name>/index.html`. Run
+`golf page prepare` after an edit. Its manifest maps each served path to its source file. Copy any
+additional components from `.golf/pages/components/` into the authored page directory. For static
+reports, see [offline starters](reference/offline-review-spin.md).
 
 ## Evidence and conversation
 

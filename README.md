@@ -24,11 +24,9 @@ add `design-once`. Remote Claude uses an artifact page; Claude Code running loca
 live page.
 
 In **Codex** (app or CLI), add the same channel's Codex plugin marketplace
-(`.agents/plugins/marketplace.json` in that branch) and install `design-once` from it. If your Codex
-installation cannot add a marketplace, install golf and use `golf init --skills-dir .agents/skills`
-to copy the same skills into the project. Codex on the user's machine can use the local live page; a
-remote Codex workspace uses a Site only after the user agrees to create it. ChatGPT Chat cannot run
-golf.
+(`.agents/plugins/marketplace.json` in that branch) and install `design-once` from it. Use the
+active repository for a local live page. For a hosted project, open the approved Site checkout
+before running `golf init`. If the user prefers a local project, run `golf init` there.
 
 Ask the agent to model or check a part. If golf is missing, the design-once skill offers to install
 the exact build specified by its `golf.json`. It will not silently replace a working golf. With a
@@ -76,10 +74,11 @@ Full installs the exact `design-once` version from PyPI; a moving channel's `gol
 exact version on the GitHub Pages package index at
 `https://designonce.github.io/golf-live/nightly/simple/` or
 `https://designonce.github.io/golf-live/branch-<name>/simple/`. Pages contains HTML links to GitHub
-release wheels, not wheel files. The exact launcher from that release is a backup: use the JSON's
-`install_fallback` only when Pages cannot be reached (DNS, connection failure, or an explicit block
-of `designonce.github.io`). Stop without fallback on a reachable 404, missing version, incompatible
-wheel, bad hash or invalid metadata. Tell the developer when the backup was used.
+release wheels, not wheel files. The plugin's install command runs from the skill directory
+containing `golf.json`. It caches verified wheels. If the Pages index is unreachable, the installer
+verifies the exact launcher and platform wheel against digests from the GitHub release. Stop without
+fallback on a reachable 404, missing version, incompatible wheel, bad hash or invalid metadata. Tell
+the developer when the backup was used.
 
 For manual installation, fetch
 `https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json` and the matching

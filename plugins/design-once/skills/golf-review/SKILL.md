@@ -6,20 +6,23 @@ when_to_use: Use for “what changed between these revisions?”, “do the part
 
 # Reviewing with golf
 
-Follow [golf's first-frame route](../golf/SKILL.md), including its two-input script when applicable.
-Use [golf-cad](../golf-cad/SKILL.md) to collect measurements and run geometry checks. Read
-[engineering judgement](reference/engineering.md) for how to assess evidence; read
-[comparison guidance](reference/compare.md) when revisions, matches or features affect the answer.
+For a new review, run `golf init` with the supplied STEP files. Follow
+[the first-frame route](../golf/SKILL.md). Use [golf-cad](../golf-cad/SKILL.md) to collect
+measurements. Read [engineering judgement](reference/engineering.md) for the evidence to collect and
+[comparison guidance](reference/compare.md) for revision comparisons.
 
-Start with a summary of the current version. Save `summary.py` in the project and run
-`golf analyse summary.py`. The script uses `Part.bodies()`, `bounding_box().size()`, `volume()` and
-`is_valid()` from golf_py; `parts` is provided by the current-version analysis:
+For a STEP assembly, save the following function in `summary.py`. Run
+`golf analyse summary.py:analyse` after the build. The generated STEP builder returns a group.
 
 ```python
-analyses = "current"
-for name, part in parts.items():
-    print(name, "bodies:", len(part.bodies()), "size_mm:", part.bounding_box().size(),
-          "volume_mm3:", part.volume(), "valid:", part.is_valid())
+def analyse(model):
+    def visit(group):
+        for part in group.fork_parts():
+            yield {"name": part.name(), "volume_mm3": part.volume(), "valid": part.is_valid()}
+        for child in group.groups():
+            yield from visit(child)
+
+    return {"parts": list(visit(model))}
 ```
 
 For two **STEP assembly files**, first establish identity and placement with

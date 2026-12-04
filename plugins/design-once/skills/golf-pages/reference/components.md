@@ -7,8 +7,9 @@ render fallback images into `app/images/`. Serve `app/` over HTTP and open
 `components/example.html`. Check that its model, colour and mode controls, face highlights, fallback
 images and downloads work. State if no browser was available.
 
-The example reads `../bundle.json` and its selected version. Diff region names look like
-`delta/added[0]`; for separate revision parts supply their `show()` names as `before` and `after`.
-Use face IDs from the selected version, not from an earlier run. This example cannot receive posts,
-selections or live updates. For a session page use [feed and components](feed-and-components.md),
-not this bundle example; for the viewer's lower-level methods use [Cinema JS API](cinema-api.md).
+The example reads `../bundle.json` and its saved model fingerprint and geometry path. Diff region
+names look like `delta/added[0]`; for separate revision parts supply their saved part names as
+`before` and `after`. Use face IDs from the selected version, not from an earlier run. This example
+cannot receive posts, selections or live updates. For a session page use
+[feed and components](feed-and-components.md), not this bundle example; for the viewer's lower-level
+methods use [Cinema JS API](cinema-api.md).

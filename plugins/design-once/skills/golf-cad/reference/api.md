@@ -24,13 +24,14 @@ branch before editing it. A handle still works after an edit if its entity survi
 failed edit, you can continue with the same part.
 
 ```python
-plate = Part.cuboid(40, 30, 5)
-plate.fillet(plate.edges().parallel_to(plate, Axis.Z), 3)
-corners = [Location.translation(x, y, 2.5) for x in (-15, 15) for y in (-10, 10)]
-plate.hole(corners, radius=2)
-boss = Part.cylinder(6, 10, at=Location.translation(0, 0, 7.5))
-plate.fuse(boss)
-show(plate, "bracket")
+def build():
+    plate = Part.cuboid(40, 30, 5)
+    plate.fillet(plate.edges().parallel_to(plate, Axis.Z), 3)
+    corners = [Location.translation(x, y, 2.5) for x in (-15, 15) for y in (-10, 10)]
+    plate.hole(corners, radius=2)
+    boss = Part.cylinder(6, 10, at=Location.translation(0, 0, 7.5))
+    plate.fuse(boss)
+    return {"bracket": plate}
 ```
 
 For the choice between `diff`, `match_faces`, assembly movement, `contacts`, `overlap`, `features()`
@@ -512,6 +513,9 @@ the file's product tree: a `Group` of each assembly's components, named as the f
 editable parts. Use `fork_part(i)` for one and `num_parts()` for the count. These methods also work
 on groups and transfer imports.
 
+On a returned `StepImport`, `is_complete()` reports whether conversion and the STEP reader kept the
+source geometry. If it returns false, read `warnings()` for details.
+
 `import_cad_file(path)` gives a `StepImport` from golf's native reader for Parasolid (`.x_t`,
 `.x_b`, `.xmt_txt`, `.xmt_bin`), SolidWorks parts (`.sldprt`) and assemblies (`.sldasm`), Solid Edge
 parts (`.par`, `.psm`) and NX parts (`.prt`, recognized by the file header). Assemblies read
@@ -548,6 +552,9 @@ updated = apply_transfer_change(model, change)
 An unedited fork can supply the earlier state of its source stream. For an independent Boolean such
 as `after = Part.difference(before, [tool])`, pass its recorded input and result before editing the
 result again. A rename or recolour replaces the Boolean record and ends that input/result pair.
+
+`import_group_transfer(data)` restores the ordered group hierarchy and complete parts written by
+`export_transfer(group)`.
 
 `import_transfer(data)` gives a `TransferImport`: its `fork_parts()`, `warnings()`, `display()` as
 JSON or `None`, and for part `i`, `file_ids(i)`, the ids the file names, and `entity_ids(i)`, the id
@@ -592,10 +599,8 @@ scripts use golf's names above.
 
 ## Images
 
-`render(parts=None, *, views=None, size=(800, 600), sheet=None, highlight=(), faint=(), hidden=(), opaque=(), frame=None, frame_box=None, show_hidden_edges=False, section=None, section_ghost=False, show_features=(), renderer=None, path=None)`
-returns an `Image`. Pass one part, a list, or a dictionary of named parts. `Part.render` does not
-exist. Without `parts`, `render()` draws the parts passed to `show()`. It raises `ValueError` when
-no parts were shown.
+`render(parts, *, views=None, size=(800, 600), sheet=None, highlight=(), faint=(), hidden=(), opaque=(), frame=None, frame_box=None, show_hidden_edges=False, section=None, section_ghost=False, show_features=(), renderer=None, path=None)`
+returns an `Image`. Pass one part, a list of parts, or a dictionary of named parts.
 
 `Image.png` is a PNG byte string. `Image.views` lists the view labels. `Image.renderer`,
 `Image.warnings` gives information about the render. `Image.resolved_render` gives the effective
@@ -612,35 +617,13 @@ golf draws views towards the plane and at an angle. `path` also writes the PNG.
 call. `Renderer.cpu()`, level a, is a fallback of last resort that can lack newer features; when
 `auto` gives it, `Image.renderer`'s `fallback` says why `gpu` and `software` did not start.
 
-`show(part, name=None, colour=None, group=None, solids=None, *, sheets=None, faint=False, hidden=False, highlight=(), opaque=False)`
-keeps the part as it was at the call and returns the script's part. `faint` draws the part
-see-through. `hidden` does not draw the part. `highlight` marks the given faces and edges. A part
-with highlighted faces is drawn see-through, with those faces solid and seen from either side;
-`opaque=True` keeps it solid. `render` takes the same rule, with `opaque` as a list of parts. A
-`Diff` takes only `name` and shows its removed, added and common regions.
+To inspect a section, pass a plane or four numbers `[nx, ny, nz, d]` to
+`render(parts, section=...)`. Each plane keeps material where `n·p ≥ d`. Set `section_ghost=True` to
+draw the excluded material faintly.
 
-`display(view=..., section=..., section_ghost=..., show_hidden_edges=..., frame=..., frame_box=...)`
-sets the current run's display options. A later call replaces the earlier options. `section` takes a
-`Plane`, `[nx, ny, nz, d]`, or a list of either. Each plane keeps material where `n·p ≥ d`. Several
-planes remove the material below every plane. For example, `section=[(1, 0, 0, 0), (0, 1, 0, 0)]`
-removes the quarter of a centred cube where both x and y are negative. A section view changes the
-picture only; a closed part's opening is filled with a cap. `section_ghost=True` draws the removed
-material faintly.
-
-`ShowHandler` accepts `show`, `show_group`, `show_diff`, `show_clash`, `display` and `run` calls.
-`handler.show_clash(clash, name, colour)` handles clashes; a `RunHandler` records them.
-`RunHandler(run)` implements these calls on that `Run`. `handler.show_group(group, name, colour)`
-records a group while preserving its nesting. `set_show_handler(handler)` returns the previous
-handler. Pass `None` to restore the default handler. `current_run()` returns the current handler's
-run.
-
-For a `Run`, `run.render(request, renderer)` takes JSON render parameters and returns `Rendered`:
-`rendered.views()` is a list of `RenderedView` objects with `label()` and `png()`;
-`rendered.sheet()` returns the tiled PNG when requested, `rendered.sheet_png()` tiles the views when
-needed, and `rendered.json()` describes the renderer, warnings, view labels and `kernel_only`. When
-`kernel_only` is true, live browser captures do not replace these images. Without explicit views,
-`run.render` uses the display view, the section's two views, the four sheet views (top, front,
-right, iso) with `sheet: true`, or iso otherwise.
+For low-level rendering, `rendered = run.render(request, renderer)` returns a `Rendered` result. Its
+`views()` method gives a `RenderedView` for each view. Use `label()` and `png()` on each view. Use
+`rendered.sheet_png()` to tile those views into one PNG.
 
 ## Differences
 
@@ -666,18 +649,13 @@ right, iso) with `sheet: true`, or iso otherwise.
 - `method="exact"` or `"mesh"` forces one; `chord` and `angle` set the meshes. `chord` defaults to a
   thousandth of the larger part's box diagonal, from 0.001 to 0.25.
 
-- `show(d)` or `show(d, "name")` draws a diff: its removed regions red, its added regions green and
-  its common regions in the usual part colour. Each region is a part named `diff/removed[0]`,
-  `diff/added[0]`, `diff/common[0]` and so on (`diff` is the name), and the run's `diffs` gives each
-  diff's method and summary. `render` takes `diff/common` (or the name alone) for all regions of
-  that kind, so `--faint diff/common` shows the change inside the part. Use it to see what changed
-  between two versions of a model:
+Return volume totals from an analysis that takes both saved models.
 
-  ```python
-  def build_model(length=5, radius=3): ...
-  a = build_model(length=5); b = build_model(length=5, radius=10)
-  show(diff(a, b))
-  ```
+```python
+def analyse(before, after):
+    totals = before["bracket"].diff(after["bracket"]).totals()
+    return {"added": totals.added(), "removed": totals.removed(), "common": totals.common()}
+```
 
 ## Overlaps
 
@@ -693,9 +671,6 @@ right, iso) with `sheet: true`, or iso otherwise.
   method; for the mesh method, each triangle's area times its face's mesh deviation, none for flat
   faces and faces of triangles. A finer `chord` lowers it on curved faces. `contacts` estimates an
   overlap whose intersection fails the same way.
-
-- `show(c, "name")` draws a clash's regions in red, as parts `name[0]` and on in a group `name`. The
-  run's reply lists each clash under `clashes`: its name, method, volume, uncertainty and parts.
 
 ## Engineering simulations
 

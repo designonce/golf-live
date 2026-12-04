@@ -1,11 +1,12 @@
 {
-  "version": "0.2.0",
+  "version": "0.1.0.dev20261204001033",
   "build_id": {
-    "linux": "f9ea25fd94106de1d87feaff634481bc",
-    "windows": "36ba2a8c37a9a48f3365374a728d3fae"
+    "linux": "70ea1a91a8c1e09bc0c52994bf0752e5",
+    "windows": "95ab6025d9bbd590a63fa97fc3d9a170"
   },
-  "channel": "full",
-  "protocol": "5",
-  "install": "uv tool install --force 'design-once==0.2.0'",
-  "commit": "7138176b5afb4f35d89e298c56a7625b9c2a115d"
+  "channel": "branch-golf-model-project-layout",
+  "protocol": "6",
+  "install": "python scripts/wheel_cache.py 0.1.0.dev20261204001033 --install --index https://designonce.github.io/golf-live/branch-golf-model-project-layout/simple/",
+  "fallback_release": "https://api.github.com/repos/designonce/golf-live/releases/tags/branch-golf-model-project-layout",
+  "commit": "0ffc8a14c97816baedf1a8d56a576ee5361bf4f0"
 }
