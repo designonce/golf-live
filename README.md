@@ -1,90 +1,72 @@
 # golf-live
 
-golf runs CAD scripts for agents. The design-once plugin supplies five skills: `golf` (the entry
-point), `design-once` (installation and channels), `golf-cad`, `golf-review` and `golf-pages`. The
-plugin installs golf; it does not contain the executable. The plugin and golf must come from
-compatible builds.
+Create and edit CAD models with Claude or Codex. Add the **design-once** plugin, then describe the
+part you want or attach a STEP file to review.
 
-## Install the plugin
+## Setup
 
-Choose a channel before adding its marketplace:
+### Anthropic
 
-| Channel          | Marketplace repository and branch                     | Golf installed by that plugin          |
-| ---------------- | ----------------------------------------------------- | -------------------------------------- |
-| Full (default)   | `designonce/golf-live` (default branch)               | The exact PyPI release in `golf.json`  |
-| Nightly          | `designonce/golf-live`, branch `nightly`              | The dated nightly build in `golf.json` |
-| Developer branch | `designonce/golf-live`, branch `plugin/branch-<name>` | The branch build in `golf.json`        |
+#### Claude CLI
 
-In **Claude Code**, add the chosen branch as a plugin marketplace using `/plugin marketplace add`
-(use `designonce/golf-live` for full, or select the `nightly` or `plugin/branch-<name>` ref of that
-repository). Then install `design-once` from that marketplace with
-`/plugin install design-once@golf-live` and choose a scope. In **the Claude app** (web, desktop or
-mobile), open Customize → Plugins → Add → Add marketplace, select that repository and branch, then
-add `design-once`. Remote Claude uses an artifact page; Claude Code running locally can open a local
-live page.
+```sh
+claude plugin install design-once --marketplace designonce/golf-live
+```
 
-In **Codex** (app or CLI), add the same channel's Codex plugin marketplace
-(`.agents/plugins/marketplace.json` in that branch) and install `design-once` from it. Use the
-active repository for a local live page. For a hosted project, open the approved Site checkout
-before running `golf init`. If the user prefers a local project, run `golf init` there.
+#### Claude Desktop
 
-Ask the agent to model or check a part. If golf is missing, the design-once skill offers to install
-the exact build specified by its `golf.json`. It will not silently replace a working golf. With a
-supplied model, the agent opens it in a full-screen renderer before doing a review or running
-optional setup. `golf setup --check` is available for diagnostics; setup is not required for CAD
-commands. Setup is optional, for diagnostics or a required Site route.
+1. Open **Plugins** (or **Customize → Plugins** in older versions).
+2. Select **Add → Add marketplace → Add from a repository**.
+3. Paste this repo's url and select **Sync**.
+   ```
+   https://github.com/designonce/golf-live
+   ```
+4. Open **design-once** and select **Install**.
 
-## Change channels or update
+______________________________________________________________________
 
-**Switch the plugin marketplace first**, then install golf using the *new plugin's*
-`design-once/golf.json`. Do not install nightly golf while the full plugin is still active. Remove
-or uninstall the old `design-once` plugin from its old marketplace in the host's Plugins panel (in
-Claude Code, `/plugin` → Installed, uninstall the old copy), then remove the old marketplace if it
-is no longer used. Add/select the new branch's marketplace and install its `design-once` plugin
-before asking it to install the golf build named in that plugin's `golf.json`. Avoid leaving two
-copies of `design-once` enabled. For example, to switch from full to nightly, remove the full
-plugin, add the `nightly` marketplace, install its plugin and ask
-`/design-once:design-once nightly`. Reverse these steps to return to full. Branch releases may
-expire; if one is gone, update the branch plugin or switch to nightly.
+### OpenAI
 
-Marketplace auto-update is **off by default**. To get a newer build without changing channels,
-update that marketplace manually in Claude Code using `/plugin marketplace update golf-live` (or the
-marketplace's update control in `/plugin`), then update/reinstall `design-once` from it; in the
-Claude app or Codex, use the marketplace's update control and update the installed plugin. Check the
-updated `golf.json` before choosing to change the installed golf. You may enable auto-update in the
-host's marketplace settings if you want future plugin updates automatically. A newer installed golf
-is not replaced without your choice.
+#### Codex CLI
 
-## Releases
+```sh
+codex plugin marketplace add designonce/golf-live && codex plugin add design-once@golf-live
+```
 
-| Release                | What it names                                                          |
-| ---------------------- | ---------------------------------------------------------------------- |
-| Full                   | A final PyPI release                                                   |
-| `v<version>.dev<time>` | One tested development build                                           |
-| `nightly`              | The latest published development build; main builds are kept unchanged |
-| `branch-<name>`        | A developer's branch build, removed after the branch merges            |
+#### ChatGPT
 
-Each development build has five wheel assets in its release: a launcher, two platform wheels and two
-self-contained `design-once` wheels, plus `release.json`. Main builds are kept unchanged; a branch
-release keeps the current and previous builds, and its index lists only retained assets. The branch
-index is removed with the branch release. Each self-contained compressed wheel must be at most
-95,000,000 bytes, below PyPI's 100 MB per-file limit.
+1. Open **Plugins**.
+2. Select **Add** -> **Add a marketplace**.
+3. Paste this repo's url and click **Add marketplace**.
+   ```
+   https://github.com/designonce/golf-live
+   ```
+4. Open **golf-live**, then install **design-once**.
 
-Full installs the exact `design-once` version from PyPI; a moving channel's `golf.json` names an
-exact version on the GitHub Pages package index at
-`https://designonce.github.io/golf-live/nightly/simple/` or
-`https://designonce.github.io/golf-live/branch-<name>/simple/`. Pages contains HTML links to GitHub
-release wheels, not wheel files. The plugin's install command runs from the skill directory
-containing `golf.json`. It caches verified wheels. If the Pages index is unreachable, the installer
-verifies the exact launcher and platform wheel against digests from the GitHub release. Stop without
-fallback on a reachable 404, missing version, incompatible wheel, bad hash or invalid metadata. Tell
-the developer when the backup was used.
+Use the plugin in **Work** or **Codex** mode.
 
-For manual installation, fetch
-`https://github.com/designonce/golf-live/releases/download/<tag>/<tag>.json` and the matching
-`<tag>.txt` (with `curl -fsSL` or PowerShell `irm`). Check that the JSON's `tag` matches the
-requested channel and that the command in the `.txt` names its exact `version` and `install` index.
-With permission to install, run that command directly, without `eval`, `Invoke-Expression` or
-another `uv tool install` wrapper. The JSON supplies the restricted backup. Verify the platform
-build ID, not only the version string. Golf runs on Linux x86_64 (glibc 2.34 or later) and Windows
-x64 with Python 3.11 or later.
+______________________________________________________________________
+
+## Make your first model
+
+Start a new chat or CLI session and try:
+
+> Use golf to make a mounting plate, 100 × 60 × 5 mm, with a screw hole in each corner.
+
+Or attach a STEP file:
+
+> Use golf to show this part and measure its mounting holes.
+
+If golf needs installation, the agent will ask before installing it.
+
+For local use, golf runs on Linux x86_64 and Windows x64. On other computers, use a hosted
+workspace.
+
+______________________________________________________________________
+
+## Updates
+
+Open your app's plugin manager, refresh the **golf-live** marketplace, and update **design-once**.
+Then start a new chat and ask: “Update golf.”
+
+[Agent instructions](AGENTS.md)

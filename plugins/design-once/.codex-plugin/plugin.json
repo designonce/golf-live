@@ -1,6 +1,6 @@
 {
   "name": "design-once",
-  "version": "0.1.0-dev.20261204031721",
+  "version": "0.1.0-dev.20261204035310",
   "description": "Ships skills for CAD work and installs or updates golf, the CAD command for agents.",
   "skills": "./skills/",
   "hooks": []
