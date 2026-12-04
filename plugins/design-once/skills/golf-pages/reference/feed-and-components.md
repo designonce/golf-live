@@ -58,7 +58,7 @@ selection, dispose its handle **before** the viewer.
 | `viewer.js`                           | `openProjectViewer(stage, feed, options)` displays project models and returns a cleanup function. For an offline bundle, use `loadViewer({stage, message, fallback})`.                                                                                                        |
 | `diff.js`                             | `hasDiff(model)` tests for diff regions. `createDiff({viewer, model, presenter, controls, legend, before, after, prefix})` switches `show(mode)`, where mode is `'changes'`, `'before'` or `'after'`; controls have `data-mode`. Call `dispose()` before replacing the model. |
 | `system-playback.js`                  | `createSystemPlayback({feed, viewer, container, controls?, panels?, onShow?, onHide?, partModels?})` uses the **same** viewer; see below.                                                                                                                                     |
-| `selection.js`                        | `shareSelection({feed, viewer, presenter, status, button})`; dispose before the viewer; see below.                                                                                                                                                                            |
+| `selection.js`                        | `shareSelection({feed, viewer, presenter, status, button})` adds a status line and button to the share `loadViewer` starts; keep it beside `viewer.js`; see below.                                                                                                            |
 
 For sections, measurements, overlays and offline bundle loading, read
 [Cinema JS API](cinema-api.md). `components/example.js` is an optional **offline** bundle example,
@@ -91,7 +91,15 @@ recordings.
 
 ## Selection sharing
 
-The project stage and full page share picks from the displayed saved models. A pick names the
+The user clicks a face to select it, Shift-clicks to add or remove faces, or drags a box with the
+left button to select every face fully inside it, hidden faces included. Right drag orbits, middle
+drag pans.
+
+The project stage and full page share picks from the displayed saved models. In a Claude artifact,
+`loadViewer` with a `feed` also shares the selection without more code, and `viewer.dispose()` ends
+the share. `components/selection.js` must be beside `components/viewer.js`. A second
+`shareSelection` call for the same viewer adds a status line and button to that share. A viewer made
+with `createViewer` shares nothing until the page calls `shareSelection` for it. A pick names the
 logical artifact, fingerprint, occurrence path and part. A face or edge pick also has an entity ID.
 Two copies of a part can have the same name and ID. Use the occurrence path to distinguish them.
 
