@@ -20,14 +20,15 @@ the first publication, upload recipe and acknowledgement.
 ## Post and send changes
 
 - `printf '%s\n' '{"finding":"Check this bore"}' | golf live post findings` posts JSON content.
-  `golf live post <name> [--version N] [--clear]` uses a name matching `[a-z0-9][a-z0-9._-]{0,63}`.
-  `--version` associates it with a model version; `--clear` removes it. Render posts as text, not
-  HTML; do not put secrets in them. To post a file, use
-  `golf live post simulation --file golf_out/sim/run.json --version N`; the page receives a file
+  `golf live post <name> [--clear]` uses a name matching `[a-z0-9][a-z0-9._-]{0,63}`. Use `--clear`
+  to remove the named post. Render posts as text, not HTML; do not put secrets in them. To post a
+  file, use `golf live post simulation --file build/sim/run.json`; the page receives a file
   reference. Split large content across posts, not model bytes inside post JSON. See
   [golf-pages](../../golf-pages/SKILL.md) for page composition and feed components.
-- After **every** CAD command, `golf live message`, `golf live post` or `golf live close`, inspect
-  the reply. If it has `page`, deliver it before the next command, even after an error or no model
+- After a build, analysis, geometry query, render or export, run `golf page send` to deliver the
+  updated catalog and activity.
+- After `golf page send`, `golf live message`, `golf live post` or `golf live close`, inspect the
+  reply. If it has `page`, deliver it before the next command, even after an error or no model
   change. Use the upload and ordered-document recipe in
   [golf's first-frame steps](../../golf/SKILL.md), including placeholder replacement and conditional
   writes. With no `page` field there is nothing to send. For an audience change reported by a send
@@ -43,13 +44,11 @@ the first publication, upload recipe and acknowledgement.
   `ArtifactData {action:"get", url, collection:"golf_context", doc_id:"selection"}`; Claude chat
   tools: `mcp__claude-artifacts__db_get {slug, path:"golf_context/selection"}`. A refused read looks
   like a missing document. If the user's message includes a selection, use it instead of the DB
-  document. Check `generation` and `version` against the displayed model. Before editing, state the
-  version and every selected entity id; proceed only when `omitted` is 0 and the intent is clear. If
-  `unsupported > 0`, explain that those picks were not on the current model. Ask for a fresh/smaller
-  selection when it is stale, omitted or unclear. Inspect a picked face with
-  `golf inspect <part> --id 'Face(3v1)'`; highlight faces or edges with
-  `golf render --part <part> --highlight 'Face(3v1)'`. Selection sharing may fail: ask the user to
-  select again or describe it in chat. A page published without selection support needs one
+  document. Check the generation. Match each artifact and fingerprint against the model catalog.
+  State the occurrence path and selected entity IDs before editing. If any picks are stale, omitted
+  or unsupported, ask for a fresh selection. Inspect a face in the selected artifact with
+  `golf inspect --model build/stand base --id 'Face(3v1)'`. Selection sharing may fail: ask the user
+  to select again or describe it in chat. A page published without selection support needs one
   structural republish with all capabilities; no republish is needed to send a selection.
 - Everyone with access to a shared page sees the entire run and posts. Follow
   [golf's audience check](../../golf/SKILL.md) before publishing to an existing URL or writing after

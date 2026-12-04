@@ -6,72 +6,54 @@ when_to_use: Use when asked to model a part, modify a CAD assembly, inspect a fa
 
 # Modelling with golf
 
-Follow the [golf entry skill](../golf/SKILL.md) for the first frame; this skill owns geometry
-operations after it. A golf script runs in a project folder, calls `show(part, "name")` for each
-part to keep, and records a version in `golf_out/`. Classes such as `Part`, `Sketch`, `Axis`,
-`Plane` and `Location` are already in scope: do not import golf. For design judgement use
-[golf-review](../golf-review/SKILL.md); for interactive pages use
-[golf-pages](../golf-pages/SKILL.md).
+For a new project, follow [the first-frame instructions](../golf/SKILL.md) and run `golf init`. For
+an existing project, read `pyproject.toml` to find its build entry and output directory.
 
-## Run and revise
+## Build and inspect
 
-1. Write or edit `part.py` using [the modelling API](reference/api.md). For example:
+1. Write a build function under `src/`. Return the parts and any Python metadata the analysis needs.
 
    ```python
-   plate = Part.cuboid(40, 30, 5)
-   plate.hole([Location.translation(0, 0, 2.5)], radius=2)
-   show(plate, "plate")
+   import golf_py as g
+
+   def build(thickness=5):
+       return {"plate": g.Part.cuboid(40, 30, thickness), "material": "aluminium"}
    ```
 
-2. Run `golf run part.py --label first`. Read the validation and metrics for each part; view the
-   preview in the version's folder and script images in `renders/script/`. Only a valid run becomes
-   current. A failed run is recorded without replacing the last good version.
+2. Run `golf build` for the default entry. To retain a variant, use
+   `golf build --param thickness=8 --out build/thick`. Each result identifies its model directory
+   and fingerprint. Keep source history in Git.
 
-3. Inspect the part with `golf inspect plate --summary`, or omit `--summary` for face and edge ids.
-   Use `golf features plate` for holes and thin walls,
-   `golf render --part plate --highlight 'Face(3v1)'` for a face, or
-   `golf render --show-feature 'plate:Hole(1v3)'` for an automatic section. IDs belong to one part
-   and version; inspect before using them after an edit. A section clips the view, not the part. See
-   [workflow](reference/workflow.md) for view, validation and feature details;
-   [entity ids](reference/ids.md) for selectors.
+3. Use `golf inspect plate --summary`, `golf features plate`, or `golf validate plate`. For a
+   variant, add `--model build/thick`. Inspect IDs again after a rebuild. Render a selected face
+   with `golf render --part plate --highlight '<face ID>'`. For assemblies, use
+   `golf contacts --within 0.5`. See [the modelling API](reference/api.md).
 
-4. For an assembly, use `golf contacts`; `--within 0.5` includes near pairs and
-   `--between A --between B` measures distance even when far apart. For a before/after change, use
-   `show(diff(before, after))`: removed material is red, added green. Read
-   [comparison guidance](../golf-review/reference/compare.md) for the appropriate checks.
+4. Export STEP only when the user requests it. Use `golf export step` for the entire assembly. Add
+   `--part plate` for a single part or `--model build/thick` for a variant.
 
-5. Change the script or rerun `golf run part.py --param name=value`. Top-level number, text,
-   boolean, list and tuple assignments are parameters. Quote JSON lists/objects for the shell, for
-   example `--param 'BOLTS=[[25,26],[-40,-90]]'`; values retain the script's parameter types and
-   tuple structure. Validate again; export with `golf export step` (or `stl`, `glb`) when ready.
+## Analyse or modify a saved model
 
-## Other scripts and inputs
+Write small functions with explicit model arguments. For the dictionary returned above:
 
-| Kind       | Top-level declaration                                                    | Command                       | Reads                                                         | Result                          |
-| ---------- | ------------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------- | ------------------------------- |
-| Definition | neither                                                                  | `golf run part.py`            | its own inputs                                                | new version                     |
-| Modifier   | `modifies = "current"`                                                   | `golf run modifier.py`        | source parts as `parts["plate"]`                              | new version derived from source |
-| Analysis   | `analyses = "current"` or `analyses = {"before": 2, "after": "current"}` | `golf analyse tests/check.py` | source parts as `parts["plate"]` or `parts["after"]["plate"]` | checks, no model version        |
+```python
+def analyse(model):
+    return {"material": model["material"], "volume_mm3": model["plate"].volume()}
+```
 
-A modifier can target a saved version or definition file instead of `"current"`; use `--on 3` or
-`--on after=3` to override without changing the script. An analysis calls
-`check("clearance", passed)`; `golf test` runs the analyses in `tests/`. Changes to source scripts
-or unrecorded inputs require another run. See
-[workflow](reference/workflow.md#modifiers-and-analyses) for targets, forks and results.
+- Run `golf analyse checks.py:analyse`. The reply includes the report path and the model
+  fingerprint.
+- For two inputs, use named arguments such as `--model before=build/base --model after=build/thick`.
+- To illustrate a change, write a separate modifier function that returns the edited model. Run
+  `golf build modify.py:build --model build/base --out build/example`.
+- Use the `model` pytest fixture for assertions. Each test gets an independent value from the saved
+  build. Run pytest with the project interpreter.
+- For STEP inputs, use `golf init model.step`. The builder returns a `golf_py.Group` with the
+  imported placements. For Parasolid inputs, use `golf_py.import_cad_file(path).group()`. Review the
+  import diagnostics.
 
-For the first STEP import, use the script and timeout in
-[golf's first-frame instructions](../golf/SKILL.md); for later imports, use
-`import_step_file(path).fork_parts()` and `show` each part. The run reply's `step_imports` reports
-repairs. Open surfaces are sheets, not solids; read [Files](reference/api.md#files) for sewing and
-thickening. `import_cad_file(path)` reads Parasolid, SolidWorks, Solid Edge and NX files with golf's
-reader. Inspect the import's `warnings()` for omitted faces or components.
+## Deliver results
 
-## Recover and deliver
-
-- Use `golf context` to see the current version and recent failures; `golf recover <version>`
-  returns to an earlier valid model. A local command may rerun the saved script to restore parts;
-  avoid side effects and unrecorded changing inputs. See [restoring](reference/restoring.md) and
-  [errors](reference/errors.md).
 - For later page work, use the profile returned by the page command, not a previous session's
   profile: [claude-live](sessions/claude-live.md), [claude-artifact](sessions/claude-artifact.md),
   [codex-live](sessions/codex-live.md), [codex-artifact](sessions/codex-artifact.md). For live

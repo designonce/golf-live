@@ -22,7 +22,7 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
 - `golf live open` starts command routes, then the page. Its reply includes `stage_url` (default
   `url`), `full_page_url` (`--full` selects this as `url`), `browser_reachable`, `profile`,
   `hook_setup` when applicable, `command_routes`, `page_access`, `wake` and `next`. The local
-  `stage_url` is `http://127.0.0.1:PORT/stage`, and `full_page_url` is `http://127.0.0.1:PORT/`;
+  `stage_url` is `http://127.0.0.1:PORT/`, and `full_page_url` is `http://127.0.0.1:PORT/live.html`;
   neither contains a token. Old token URLs still work. The browser reloads either page when its
   HTML, JS or CSS changes (checks once a second); the server and model worker remain running, but
   temporary viewer state resets. `tools/golf-live` serves page sources directly. Use
@@ -46,15 +46,15 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
   (Codex, or `CLAUDE_PID` unset), it stops after 2 hours with no command, no request and no browser
   on the page. If the session that has the page has ended and the page server still runs, a new
   session cannot attach: tell the user, and offer `golf live stop --force`, which stops it from any
-  session, then `golf live open`. TCP agent commands need the private `golf_out/live-call-token`
+  session, then `golf live open`. TCP agent commands need the private `.golf/live/live-call-token`
   file. Unix socket and file-queue commands use private folders instead. The browser has only the
   token-free page URL. It can answer questions and submit captures. Only the agent can attach, reply
   to events or stop the process.
 - If golf reports a live process from a different golf, stop that process outside golf (for example,
   stop its background job). `golf live stop --force` cannot stop it. Then start `golf live open`
   with this build.
-- The file queue needs write access to `golf_out/`. Read-only access cannot send commands or wake
-  the agent.
+- The file queue needs write access to `.golf/live/live-queue/`. Read-only access cannot send
+  commands or wake the agent.
 - `XDG_RUNTIME_DIR` or `HOME/.cache` supplies a private socket folder when the project's path is too
   long for a Unix socket. Without one, commands can use TCP or the file queue instead.
 
@@ -72,31 +72,28 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
   `{"message":"Checking the plate","title":"Plate"}`. Set `ask_in_chat` to true for a question. When
   you move to a different topic, you can close this thread with a short summary, for example
   `{"summary":"The plate has four 4 mm holes."}`.
-- CAD command replies say `worker: "held"` when the page process's worker ran the command, or
-  `worker: "local"` when its own process ran it. Each `render` image and script image has a
-  `renderer` level (`gpu`, `software` or `cpu`); the preview has `preview.renderer.level`.
-- `golf run`, `analyse`, `test`, `recover`, `inspect`, `validate`, `contacts`, `render` and `export`
-  each show on the page; `analyse` shows on the newest version it read, with the parts it shows
-  drawn over it, and says which checks passed and failed; a `test` is one entry that lists each
-  analysis with its result, its version and its extras. With no thread open, golf opens one titled
-  "Commands" and adds later commands to it. The first `golf live message` with a title names that
-  thread; its message appears as a progress note beside the commands. Later titles are ignored with
-  a warning, as they are in threads you opened yourself. With no browser on the page, a command
-  still runs, and the page shows it later.
+- A STEP comparison reports `worker: "held"` when the page worker runs it. It reports
+  `worker: "local"` when a separate worker runs it.
+- Run `golf build` to update the saved model. Run `golf analyse <module:function>` to update one
+  report. Local Live reads published model fingerprints and report inputs from the project catalog.
+  Use `golf live message` to tell the user what changed. The saved outputs remain available after
+  the viewer closes.
 - Name faces and features with links, `[bore 6](geometry:bore)`, and give each name a presentation
   in `links`:
-  - `parts`, and `faces` of exactly one part, with ids from `golf inspect` on the version shown. The
+  - `parts`, and `faces` of exactly one part, with ids from `golf inspect` on the saved model. The
     other parts are drawn see-through; with `faces`, so is that part, and the faces solid, so faces
     inside it show. A diff's regions are parts with their full names, such as `diff/removed[0]`; the
     shorter names `render` takes do not work here;
   - `view` (`front`, `back`, `left`, `right`, `top`, `bottom`, `iso`);
   - `show_features: [{"part":"plate","id":"Hole(1v3)"}]` shows a hole or thin wall from
-    `golf features` in a section view. Use an id from the version shown. It places the plane, view
-    and highlight.
+    `golf features` in a section view. Copy the feature ID from the result for that saved model.
+    Golf sets the section plane, view and highlight.
   - `section`, a section view for other cases: one plane as `[nx, ny, nz, d]` or a list of up to
     three, and `section_ghost` to draw what it clips away faintly. It changes the picture only;
   - `annotation`, a note at the faces;
-  - `version` to show a recorded run, and `compare_version` to ghost another run over it;
+  - `artifact` and `fingerprint` identify the saved model. Copy both values from the build result
+    into each geometry link. If the fingerprint changes, inspect the new model and create a new
+    link.
   - `measurement`, one or two `{part, face}` surfaces and an optional `field` (`Diameter`,
     `PlaneSeparation`, `MinimumDistance`); the page shows golf's value at the faces.
 - Messages are short Markdown: the action or finding first, no private reasoning. Presentation
@@ -110,36 +107,51 @@ discussing.
 - While a thread is open, `golf live message` adds a progress note to it. Send a note before a long
   step, after each run with what it showed, when a check finds something, when the plan changes, and
   when research gives a result. Keep each note to one to three lines.
-  `{"message": "Run 3 is valid: the [nose](geometry:nose) is 72 mm wide. Checking the bumper holes next.", "links": {"nose": {"parts": ["chassis"], "view": "top"}}}`
 - Give every message, note and close something to look at: a `presentation`, or links on the parts
   and faces it is about. A finding without a view makes the user search the model for it.
 - In Activity, the user can replay a note that has a model view. Give the note a short first line
   that names the inspection.
 - The user can change the page theme with the control beside the view cube.
-- The page draws each `golf render`. If the page is hidden, `render` returns Cinema's own images and
-  `renderer.fallback` says the page was hidden.
+- `golf render` draws the saved model and returns the image paths. You can run it with the page
+  closed.
 
 ## 3. Ask in the model
 
 When the next step depends on the user, ask one question in the main chat. Show the same question on
 the live root with `golf live message`. Set `ask_in_chat` and frame the relevant geometry. Use face
-IDs from the current model. For example:
+IDs from the saved model. This example reads the JSON replies from the build and feature commands.
+Replace `plate` with the name of the inspected part.
 
-```json
-{"message":"Which face sits on the frame: the [top](geometry:top) or the [bottom](geometry:bottom)?",
- "ask_in_chat":true,
- "presentation":{"parts":["plate"],"faces":["Face(1v1)"],"view":"top"},
- "links":{"top":{"parts":["plate"],"faces":["Face(1v1)"],"view":"top"},
-          "bottom":{"parts":["plate"],"faces":["Face(2v1)"],"view":"bottom"}}}
+```sh
+golf build > build-result.json
+golf features plate > features.json
+python - <<'PYTHON'
+import json
+from pathlib import Path
+
+build = json.loads(Path("build-result.json").read_text())
+features = json.loads(Path("features.json").read_text())
+hole = {
+    "artifact": build["artifact"],
+    "fingerprint": build["fingerprint"],
+    "show_features": [{"part": "plate", "id": features["holes"][0]["id"]}],
+}
+note = {
+    "message": "Should I widen [this hole](geometry:hole)?",
+    "ask_in_chat": True,
+    "links": {"hole": hole},
+}
+Path("note.json").write_text(json.dumps(note))
+PYTHON
+golf live message note.json
 ```
 
-The links let the user inspect each face. On a hosted Site, only the main chat delivers their reply.
-When they answer, post a progress note showing how their decision changes the model or the next
-check.
+The link shows the selected hole. On a hosted Site, only the main chat delivers their reply. When
+they answer, post a progress note showing how their decision changes the model or the next check.
 
 ## Rules
 
-- Face ids are per run: name faces of the version the page shows.
+- Use face IDs from the saved model that the link identifies.
 - Answer from the geometry (`golf inspect`, `golf contacts`), with every number's basis.
 - If `golf live open` says the page's files are missing, tell the user and work in the chat with
   `golf render` images.

@@ -23,7 +23,7 @@ file colours. Use `createViewer(element, { modelColours: false })` to draw files
 | Call                                                 | Gives                                                                     |
 | ---------------------------------------------------- | ------------------------------------------------------------------------- |
 | `model.find('Mounting Plate')`                       | The instance or node of that name; `findAll(name)` gives every match      |
-| `instance.group`                                     | The `show(..., group=...)` group the part was in                          |
+| `instance.group`                                     | The group that contains the part                                          |
 | `instance.faceIds`                                   | The ids of the part's faces, such as `Face(12v4)`, as `inspect` gave them |
 | `instance.centre()`, `instance.centre('Face(12v4)')` | The middle of the part, or of one face, placed in the model, CAD mm       |
 | `instance.bounds()`                                  | `{min, max}` of the part, placed                                          |

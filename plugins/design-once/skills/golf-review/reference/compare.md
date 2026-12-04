@@ -13,11 +13,10 @@ original STEP files (not flattened or re-exported parts) for assembly identity a
   failure modes: fixed, still present or newly introduced. For a “what changed” question, classify
   the regions relevant to the request; for a full review, classify them all.
 - For parts in an **independently established shared frame**, `diff(a, b)` shows material removed,
-  added and common; `show(d)` puts the diff on the page and `d.totals()` gives its volumes. Quote
-  numeric volume totals from the run's `diffs[]`, not individual mesh regions. Call totals exact
-  only when the method is exact; mesh-derived totals are estimates. Check the method, fallback,
-  deviation and ignored regions; a mesh can miss changes thinner than roughly twice the deviation,
-  and shallow regions can be ignored. A zero total is not proof of equal geometry.
+  added and common. Return the numeric volumes from `d.totals()` in the analysis summary. Call
+  totals exact only when the method is exact; mesh-derived totals are estimates. Check the method,
+  fallback, deviation and ignored regions; a mesh can miss changes thinner than roughly twice the
+  deviation, and shallow regions can be ignored. A zero total is not proof of equal geometry.
   [Differences](../../golf-cad/reference/api.md#differences) lists the fields.
 - `a.match_faces(b, tolerance)` compares faces **after** their frame is established; it does not
   align parts. Use face matches for correspondence and the diff for material changes. Separate

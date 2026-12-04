@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "build_id": {
-    "linux": "f9ea25fd94106de1d87feaff634481bc",
-    "windows": "36ba2a8c37a9a48f3365374a728d3fae"
+    "linux": "0c666e61bb5d1c15f9b9a49b535d078e",
+    "windows": "468d508b583fc1d86c56ca2abade1ec1"
   },
   "channel": "full",
-  "protocol": "5",
-  "install": "uv tool install --force 'design-once==0.2.0'",
-  "commit": "7138176b5afb4f35d89e298c56a7625b9c2a115d"
+  "protocol": "6",
+  "install": "python scripts/wheel_cache.py 0.3.0 --install",
+  "commit": "3e8310b56eb4d66be7540a02362199c6c0d1a0b4"
 }
