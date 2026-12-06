@@ -558,9 +558,8 @@ result again. A rename or recolour replaces the Boolean record and ends that inp
 
 `import_transfer(data)` gives a `TransferImport`: its `fork_parts()`, `warnings()`, `display()` as
 JSON or `None`, and for part `i`, `file_ids(i)`, the ids the file names, and `entity_ids(i)`, the id
-each one has now. For version 6, `legacy_uses()[i]` gives the original occurrence index of imported
-body `i`. Bodies split from the same occurrence share that index. For version 7 the list is empty.
-`apply_transfer_change(model, change)` gives a transfer file's bytes with a change file applied.
+each one has now. `apply_transfer_change(model, change)` gives a transfer file's bytes with a change
+file applied.
 
 `export_step_file(parts, path)` and `export_group_file(group, path)`, with a
 `Group(name).with_part(part).with_group(group)`, write STEP files (a STEP file's `group()` writes

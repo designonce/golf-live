@@ -24,12 +24,12 @@ python3 .golf/pages/prepare.py review review-analysis.json review-models review.
 ```
 
 Edit `review.json` to record findings against the measured geometry. For a spin, substitute `spin`
-for `review` in the commands. Use a new bundle and page folder when rerunning. Preparation checks
-the analysis input fingerprint, the saved geometry, the bundled transfer, face ids and page data,
-and writes `index.html`, `publish.json`, runtime and model files. Serve the folder over HTTP; for a
-static handoff, zip the prepared page folder and give it to the user. They must serve it over HTTP
-after extraction; opening `index.html` as a local file may not load the models. Check the first
-view, highlights, diff, fallback images and downloads in a browser; report if that check was
+for `review` in the commands. Use a new bundle and page folder when rerunning. Preparation uses
+`golf export transfer` to check the bundled transfer against the analysis model. Keep `golf` on
+PATH. Preparation also checks the face IDs and page data. It writes `index.html`, `publish.json`,
+runtime and model files. For a static handoff, zip the prepared folder before sharing it. Serve the
+page over HTTP. The models do not always load when you open `index.html` as a local file. Check the
+first view, highlights, diff, fallback images and downloads in a browser; report if that check was
 unavailable. `python3 -m http.server` serves files but provides **no live feed**. On hosted pages
 keep questions and answers in chat, not the offline example's thread UI.
 
