@@ -611,10 +611,12 @@ Set `views=["top", "front"]` to draw named views. Several views tile into one PN
 setting, it draws one iso view. `sheet=False` accepts one view only. If a section has no `views`,
 golf draws views towards the plane and at an angle. `path` also writes the PNG.
 
-`default_renderer()` makes one renderer using `GOLF_RENDERER`, then `GOLF_LIVE_RENDERER`, then
-`auto`. Use `set_default_renderer(renderer)` to replace it. Pass `renderer=` to replace it for one
-call. `Renderer.cpu()`, level a, is a fallback of last resort that can lack newer features; when
-`auto` gives it, `Image.renderer`'s `fallback` says why `gpu` and `software` did not start.
+Images from `render` are drawn on the CPU by `Renderer.cpu()`; `Image.renderer` is
+`{"name": "golf_render"}`. `Renderer.unavailable()` draws none. `default_renderer()` takes `cpu` or
+`none` from `GOLF_RENDERER`, then `GOLF_LIVE_RENDERER`, else `cpu`. Use
+`set_default_renderer(renderer)` to replace it, or pass `renderer=` for one call. The `golf render`
+command gives the open live page's own images instead, when there is one (see
+[live commands](live-commands.md)).
 
 To inspect a section, pass a plane or four numbers `[nx, ny, nz, d]` to
 `render(parts, section=...)`. Each plane keeps material where `n·p ≥ d`. Set `section_ghost=True` to

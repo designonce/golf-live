@@ -1,11 +1,12 @@
 {
-  "version": "0.3.1",
+  "version": "0.1.0.dev20261207213632",
   "build_id": {
-    "linux": "ed6e5160bb8eb2b1ec9e5eb09317caf8",
-    "windows": "250c4cbf1f228b8a3a532b76a70fc2d4"
+    "linux": "221f72bf03c4a08c8c97e3f342282c7f",
+    "windows": "4c044ae2cc3c40033f465eee573b4343"
   },
-  "channel": "full",
+  "channel": "branch-oss-audit-stage-1",
   "protocol": "6",
-  "install": "python scripts/wheel_cache.py 0.3.1 --install",
-  "commit": "4c9f4d594089878b89cf08e91e3d2ec974eb02c4"
+  "install": "python scripts/wheel_cache.py 0.1.0.dev20261207213632 --install --index https://designonce.github.io/golf-live/branch-oss-audit-stage-1/simple/",
+  "fallback_release": "https://api.github.com/repos/designonce/golf-live/releases/tags/branch-oss-audit-stage-1",
+  "commit": "ffdd7b474e9be4f418fa05810915cac7af3430e9"
 }

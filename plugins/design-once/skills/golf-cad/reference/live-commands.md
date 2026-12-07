@@ -112,8 +112,12 @@ discussing.
 - In Activity, the user can replay a note that has a model view. Give the note a short first line
   that names the inspection.
 - The user can change the page theme with the control beside the view cube.
-- `golf render` draws the saved model and returns the image paths. You can run it with the page
-  closed.
+- `golf render` returns image paths. With the page open and visible, the page draws every render of
+  a model in the project, `--model` included, and the reply gives its images (`renderer`
+  `cinema-js`), with the script's display settings and part styles. A render of a model the page
+  does not show is drawn out of sight; the user's view does not change. With the page closed or
+  hidden, or a model outside the project, golf draws the images on the CPU (`renderer`
+  `golf_render`); `fallback` says why the page's images were not used.
 
 ## 3. Ask in the model
 
