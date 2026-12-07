@@ -1,8 +1,13 @@
 # Feed and page components
 
+- [Viewer and diff](#viewer-and-diff)
+- [System recordings](#system-recordings)
+- [Selection sharing](#selection-sharing)
+
 Edit the page under `pages/` in the project that `golf init` created. Keep its HTML, CSS and scripts
-together. Use the runtime imports from the generated stage. On a custom page with the runtime beside
-the entry, display the saved project models and reports with this code:
+together. Import from the same relative paths as the generated stage; `golf page prepare` supplies
+those modules. On a custom page under `pages/`, display the saved project models and reports with
+this code:
 
 ```js
 import { openFeed } from './golf-feed.js';

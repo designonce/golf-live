@@ -23,6 +23,9 @@ golf bundle --model build/review --out review-models
 python3 .golf/pages/prepare.py review review-analysis.json review-models review.json page --model build/review
 ```
 
+For a handoff that must work without internet access, add `--runtime bundled` to `golf bundle`; golf
+may download and check the files the first time. Publish exactly the files preparation returns.
+
 Edit `review.json` to record findings against the measured geometry. For a spin, substitute `spin`
 for `review` in the commands. Use a new bundle and page folder when rerunning. Preparation uses
 `golf export transfer` to check the bundled transfer against the analysis model. Keep `golf` on

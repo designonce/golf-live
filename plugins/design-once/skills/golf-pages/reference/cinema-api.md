@@ -1,17 +1,25 @@
 # Cinema JS in a page
 
+- [Parts and faces](#parts-and-faces)
+- [Section views, notes and measurements](#section-views-notes-and-measurements)
+- [Switching between models](#switching-between-models)
+- [Camera](#camera)
+- [Showing faces inside a part](#showing-faces-inside-a-part)
+- [Own shapes](#own-shapes)
+- [Rules](#rules)
+
 These are the viewer calls for parts, faces, sections, notes, measurements, picking, cameras and
 overlays. For a session page, first use [the feed-backed viewer](feed-and-components.md):
 `loadViewer({stage, message, feed})` creates a presenter backed by `feed.model(version)` and
 `feed.extras(result)`. Subscribe to feed changes to show new versions; reset the viewer when the
-feed's generation changes. The `bundle.json` path below is **offline only**, for a static folder
-made with `golf bundle` (or an offline review/spin starter). `.golf/pages/shared/page.js` uses:
+feed's generation changes. The `bundle.json` path below is for a **static folder** made with
+`golf bundle` (or a review/spin starter). `.golf/pages/shared/page.js` uses:
 
 ```js
 import { createViewer } from './cinema.js';
 const viewer = createViewer(document.querySelector('#stage'), { theme: 'auto', partsList: false });
-const { models, current } = await (await fetch('./bundle.json')).json();
-const model = await viewer.load(models[current].path);
+const { model: saved } = await (await fetch('./bundle.json')).json();
+const model = await viewer.load(saved.path);
 const plate = model.find('bodyB');
 ```
 
@@ -63,12 +71,10 @@ const { values } = await viewer.inspect(plate.faces(['Face(12v4)']), plate.faces
 - `report.items` and `report.pairs` in the inspect result carry measurements with `field`, `value`,
   `unit`, `status` and `error`. Use their units when labelling values.
 - `inspect` gives golf's measurements of one selection or instance, or between two, by name in
-  `values`. Copy `golf_js.js` and at least one WASM copy with the page: `golf_js_bg.wasm` if the
-  host serves it, or `golf_js_wasm.js` (base64) if it cannot. If unknown, copy both. The loader
-  fetches the binary first and imports the base64 module if the fetch or compilation fails. The golf
-  WASM reads each transfer file in a worker as soon as it is drawn (`preloadKernel`, on by default),
-  so the first measurement does not wait for it. The examples keep the run's measurement visible if
-  browser inspection fails.
+  `values`. Golf prepares the viewer and matching kernel; publish exactly the files
+  `golf page prepare` returned. Measurements work on artifacts and Sites. The worker reads each
+  transfer as it is drawn (`preloadKernel`, on by default), so the first measurement does not wait
+  for it. Keep the run's measurement visible if browser inspection fails.
 - The reader can measure too: the viewer's measure tool is on by default
   (`viewer.set({ measure: false })` turns it off).
 
@@ -81,9 +87,9 @@ helpers after a successful presentation:
 
 ```js
 import { createPresenter, hasPresentationView, applyModelDisplay } from './cinema.js';
-const presenter = createPresenter(viewer, { model: version => models[version].path });
+const presenter = createPresenter(viewer, { model: () => saved.path });
 const explicit = hasPresentationView(presentation);
-await presenter.present(presentation, version, { skipCamera: !explicit });
+await presenter.present(presentation, saved.fingerprint, { skipCamera: !explicit });
 if (!explicit && presenter.model) {
   if (!applyModelDisplay(viewer, presenter.model)) viewer.camera.fit(presenter.model);
 }
@@ -96,12 +102,23 @@ if (!explicit && presenter.model) {
   no box, so `viewer.camera.fit()` and the spin leave it out.
 - Both the feed-backed and offline `createPresenter` do this for versions. A presenter keeps the
   last 3 versions shown loaded and hidden; `createPresenter(viewer, { model, keep: 5 })` keeps more.
-- `model.remove()` frees a model that will not be shown again. If golf's kernel has read the model,
-  `remove()` needs `golf_js.js` and a WASM copy beside `cinema.js`. A model the kernel never read is
-  removed without them.
+- `model.remove()` frees a model that will not be shown again.
 - The kernel reads a model for `viewer.inspect`, an instance's `info()`, the measure tool, a script,
   and `preloadKernel` (on by default). It also loads STEP and STL files. Drawing a transfer file,
   styles, `hidden`, notes and the camera do not use it.
+
+## A separate page kernel
+
+Only initialize a page kernel when the page calls the modelling API directly; Cinema's worker does
+not expose a page-wide binding. The prepared module keeps its init and base64 source together:
+
+```js
+import init, * as golf from './golf_js.js';
+await init();
+```
+
+This is a separate kernel instance; viewer measurements do not need it. `golf page prepare` supplies
+`golf_js.js` at the viewer's version. Do not replace it or add kernel files.
 
 ## Camera
 

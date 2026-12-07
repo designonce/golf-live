@@ -505,13 +505,27 @@ for m in check.run().pairs()[0].measurements():          # two selections make o
 
 ## Files
 
-`import_step_file(path)` (or `import_step(bytes)`) gives a `StepImport` whose `fork_parts()` are
-parts, each named (`name()`) by its STEP product name, which can be empty, and whose `group()` is
-the file's product tree: a `Group` of each assembly's components, named as the file names them, with
-`fork_parts()` and `groups()` giving its own members in order; `import_stl_file(path)` (or
-`import_stl(bytes)`) gives a part of mesh faces. Each call to `fork_parts()` gives independent
-editable parts. Use `fork_part(i)` for one and `num_parts()` for the count. These methods also work
-on groups and transfer imports.
+Read a STEP assembly with `import_step_file(path).assembly` or `import_step(data).assembly`. Read an
+STL as a mesh part with `import_stl_file(path)` or `import_stl(data)`.
+
+For an `Assembly` named `frame`, the tuple `frame.placements` contains its direct children in order.
+Each `Placement` holds an editable part or assembly. Use `frame.remove(index)` to detach one. Use
+`frame.reorder(index, new_index)` to move a placement within the tuple. Editing a shared part
+updates every placement. Moving one placement changes its local transform. Assign
+`placement.target = placement.target.fork()` before editing just that instance. An assembly fork
+copies its direct placements and shares their targets.
+
+```python
+frame = Assembly("frame")
+left = frame.place(bolt, "left")
+right = frame.place(bolt, "right", Location.translation(12, 0, 0))
+valid = all(part.is_valid() for part in frame.iter_unique_parts())
+centres = [(use.path, use.location.point(use.part.centre())) for use in frame.iter_placed_parts()]
+```
+
+Each `PlacedPart` gives the part, its composed location and its path. The path is a tuple of indices
+from the traversed assembly. Reordering placements changes their paths. You can return both `frame`
+and `bolt` from a build. Saving and loading that return preserves their shared reference.
 
 On a returned `StepImport`, `is_complete()` reports whether conversion and the STEP reader kept the
 source geometry. If it returns false, read `warnings()` for details.
@@ -536,35 +550,31 @@ gives each file's parts, warnings by kind and those counts, and `step_imports.js
 folder lists every warning with the STEP instance (`#n`) it names. A repaired part can still be
 valid: its validation report says.
 
-`export_transfer(group, chord=0.1, angle=15.)` gives the group as a transfer file's bytes: each part
-with its ids, its exact geometry and a mesh of each face, which Cinema JS draws.
-`transfer_change(before, after)` compares an earlier and a later version of the same part. Retain
-the exported version in a group before a named edit:
+`export_transfer(assembly, chord=0.1, angle=15.)` returns bytes containing exact geometry, meshes,
+shared definitions and local placements. Keep an explicit fork when comparing successive edits.
 
 ```python
-saved = Group("before").with_part(part)
+before = part.fork()
+saved = Assembly("before")
+saved.place(before)
 model = export_transfer(saved)
 part.move_by(Location.translation(10, 0, 0))
-change = transfer_change(saved.fork_part(0), part)
-updated = apply_transfer_change(model, change)
+updated = apply_transfer_change(model, transfer_change(before, part))
 ```
 
 An unedited fork can supply the earlier state of its source stream. For an independent Boolean such
 as `after = Part.difference(before, [tool])`, pass its recorded input and result before editing the
 result again. A rename or recolour replaces the Boolean record and ends that input/result pair.
 
-`import_group_transfer(data)` restores the ordered group hierarchy and complete parts written by
-`export_transfer(group)`.
+`import_transfer(data)` returns a `TransferImport`. Its `assembly` property holds the editable
+assembly. Its `warnings()` method lists import warnings and `display()` returns display JSON or
+`None`. For an imported occurrence path, `file_ids(path)` lists the identifiers in the file and
+`entity_ids(path)` lists their matching local identifiers. Pass `preserve_ids=True` to
+`export_transfer` to retain topology keys.
 
-`import_transfer(data)` gives a `TransferImport`: its `fork_parts()`, `warnings()`, `display()` as
-JSON or `None`, and for part `i`, `file_ids(i)`, the ids the file names, and `entity_ids(i)`, the id
-each one has now. `apply_transfer_change(model, change)` gives a transfer file's bytes with a change
-file applied.
-
-`export_step_file(parts, path)` and `export_group_file(group, path)`, with a
-`Group(name).with_part(part).with_group(group)`, write STEP files (a STEP file's `group()` writes
-back as the same tree); `export_step`, `export_group` and `step_text` give their bytes or text. To
-write the shown parts, use the `export` command instead: it checks each file.
+`export_step(value)` returns STEP bytes. `export_step_file(value, path)` writes them to disk. Both
+accept an assembly, a part or a sequence of parts. For a part or sequence of parts,
+`step_text(parts)` returns STEP text. Use `golf export step` for a saved build.
 
 `record_operations()` starts recording each call that makes a part or sketch or edits a part.
 `take_operations()` stops it and gives the calls as JSON: for each, its `owner` class (or "" for a
