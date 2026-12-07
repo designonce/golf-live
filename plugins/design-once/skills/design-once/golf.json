@@ -1,11 +1,11 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "build_id": {
-    "linux": "0c666e61bb5d1c15f9b9a49b535d078e",
-    "windows": "468d508b583fc1d86c56ca2abade1ec1"
+    "linux": "ed6e5160bb8eb2b1ec9e5eb09317caf8",
+    "windows": "250c4cbf1f228b8a3a532b76a70fc2d4"
   },
   "channel": "full",
   "protocol": "6",
-  "install": "python scripts/wheel_cache.py 0.3.0 --install",
-  "commit": "3e8310b56eb4d66be7540a02362199c6c0d1a0b4"
+  "install": "python scripts/wheel_cache.py 0.3.1 --install",
+  "commit": "4c9f4d594089878b89cf08e91e3d2ec974eb02c4"
 }
