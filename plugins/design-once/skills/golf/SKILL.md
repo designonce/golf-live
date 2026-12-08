@@ -46,9 +46,9 @@ link and one line describing what is shown.
    | Approved ChatGPT Site             | [Codex Site](../golf-cad/sessions/codex-artifact.md)       |
 
    If golf cannot download the viewer files, tell the user the URL and folder it names; do not look
-   for the files elsewhere. If display cannot be confirmed, give rendered images first and offer
-   `golf setup diagnose` or another working page route. For a new model, return geometry from the
-   configured build function, build it and show it through the same route.
+   for the files elsewhere. If display cannot be confirmed, give `golf render --cpu-fallback` images
+   first and offer `golf setup diagnose` or another working page route. For a new model, return
+   geometry from the configured build function, build it and show it through the same route.
 
 5. Continue with only the skill needed for the task:
 

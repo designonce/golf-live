@@ -4,7 +4,7 @@ If the user wants a Site, obtain its Git checkout before the first Golf command.
 there, or `golf init <input.step>` to start with an existing assembly. Use `golf build` to save
 geometry and `golf analyse module:function` to examine the saved model. Edit `pages/index.html` for
 the homepage. Put an additional report in `pages/<name>/index.html` and link to it from the
-homepage.
+homepage. No local live page draws renders here, so use `golf render --cpu-fallback`.
 
 Prepare the Site with `golf site init .`. Connect the project's live process to its Worker. The Site
 receives new builds and reports on that connection. Deploy again after changes to authored HTML or
