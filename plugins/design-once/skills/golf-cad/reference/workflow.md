@@ -81,3 +81,6 @@ geometry faintly. A section changes the drawing. To change the part, edit its bu
 When the user requests a STEP deliverable, run
 `golf export step --model build/stand --out build/exports/stand.step`. The reply identifies the
 output file and the saved model used to write it.
+
+Add `--part` to select parts for a STEP or transfer export. The export keeps their positions, shared
+definitions, and inherited colors.

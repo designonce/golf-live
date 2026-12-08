@@ -1,10 +1,20 @@
 {
   "name": "design-once",
-  "version": "0.1.0.dev20261207030253",
-  "description": "Ships skills for CAD work and installs or updates golf, the CAD command for agents.",
+  "version": "0.1.0.dev20261208012155",
+  "displayName": "Design once",
+  "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf.",
   "author": {
     "name": "Design Once"
   },
   "homepage": "https://github.com/designonce/golf-live",
-  "license": "MIT OR Apache-2.0"
+  "repository": "https://github.com/designonce/golf-live",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "cad",
+    "step",
+    "mechanical",
+    "3d",
+    "modelling",
+    "golf"
+  ]
 }

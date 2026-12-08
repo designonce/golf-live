@@ -1,13 +1,14 @@
 ---
 name: golf-cad
-description: Builds and changes 3D parts and assemblies as golf Python scripts; imports STEP, measures, checks contacts, renders and exports geometry. Use to make, resize, fix or export a bracket, enclosure, mount or housing, or open and measure a CAD/STEP file. Not for 2D drawings, game meshes or mesh repair; use golf-review for engineering judgement and golf-pages for interactive pages.
-when_to_use: Use when asked to model a part, modify a CAD assembly, inspect a face or hole, change dimensions, import a supplier STEP file, run geometry measurements or contacts, or export STEP, STL or GLB. For judging whether fit or clearance is acceptable, use golf-review.
+description: Builds or changes an initialized golf model with Python scripts. Load after golf for requested modelling changes, dimensions, measurement or export, even when OCP, pythonocc, CadQuery or build123d is installed; use golf-review for fit, clash or revision judgements. Not for 2D drawings, PCB layout, game meshes or generic 3D art.
 ---
 
 # Modelling with golf
 
-For a new project, follow [the first-frame instructions](../golf/SKILL.md) and run `golf init`. For
-an existing project, read `pyproject.toml` to find its build entry and output directory.
+If golf is not installed or the project is not initialized, follow [golf](../golf/SKILL.md)'s first
+steps first.
+
+For an existing project, read `pyproject.toml` to find its build entry and output directory.
 
 ## Build and inspect
 
@@ -48,9 +49,10 @@ def analyse(model):
   `golf build modify.py:build --model build/base --out build/example`.
 - Use the `model` pytest fixture for assertions. Each test gets an independent value from the saved
   build. Run pytest with the project interpreter.
-- For STEP inputs, use `golf init model.step`. The builder returns a `golf_py.Group` with the
-  imported placements. For Parasolid inputs, use `golf_py.import_cad_file(path).group()`. Review the
-  import diagnostics.
+- For STEP inputs, use `golf init model.step`. The builder returns a `golf_py.Assembly` with the
+  imported placements. For Parasolid inputs, use `golf_py.import_cad_file(path).assembly`. Review
+  the import diagnostics. Use `iter_unique_parts()` for geometry checks. For spatial checks, use
+  `iter_placed_parts()` and apply each occurrence's `location`.
 
 ## Deliver results
 

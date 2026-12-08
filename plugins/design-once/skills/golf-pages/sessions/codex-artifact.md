@@ -9,9 +9,9 @@ Edit `pages/index.html` for the homepage. For another page, add a file such as
 with the source. Use relative URLs so the same files work with the local viewer.
 
 From the project root, run `golf site init .` to prepare the Site runtime, pages and Worker. Use the
-Sites plugin to deploy to the approved private Site. After you edit page source, run the same
-command and deploy again. If Golf reports a conflict with a customized Site homepage, preserve it
-and reconcile the two sources with the user.
+Sites plugin to deploy its generated changes to the approved private Site; do not add runtime files
+by hand. After you edit page source, run the same command and deploy again. If Golf reports a
+conflict with a customized Site homepage, preserve it and reconcile the two sources with the user.
 
 Start `golf live open` and connect it to the Site with `golf live site-connect`. Supply the Site
 access token on stdin. On reconnect, use a fresh access token. Golf keeps the hosted write key in

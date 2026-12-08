@@ -68,7 +68,9 @@ Or attach a STEP file:
 
 > Use golf to show this part and measure its mounting holes.
 
-If golf needs installation, the agent will ask before installing it.
+With the plugin installed, a CAD request, `/design-once`, or “use golf” installs missing golf after
+a one-line notice. The agent asks for your choice before replacing a working golf or changing its
+channel.
 
 For local use, golf runs on Linux x86_64 and Windows x64. On other computers, use a hosted
 workspace.

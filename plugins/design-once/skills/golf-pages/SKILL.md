@@ -1,16 +1,18 @@
 ---
 name: golf-pages
-description: Assembles and publishes interactive golf CAD model pages using the session feed and Cinema JS viewer. Use to show a review, compare revisions in 3D, step through changes, or share an interactive model as a live page, Claude artifact or ChatGPT Site. Not for ordinary websites, dashboards or still renders (golf-cad).
-when_to_use: Use for ‘make a review page,’ ‘step through the changes on a page,’ ‘share an interactive assembly,’ or ‘publish a live page, artifact or Site.’ For viewing a model as part of modelling or review alone, start with golf, not page composition.
+description: Builds an interactive page for an initialized golf model. Load after golf only when the user requests a live page, Claude artifact or ChatGPT Site for CAD review or sections; not for 2D drawings, PCB layout, game meshes, generic 3D art or ordinary websites.
 ---
 
 # Interactive CAD pages
 
-Start a new project with `golf init`. Follow [golf's first-frame route](../golf/SKILL.md) before
-composing a page. For a page request without new model files, use the current model and a page this
-session can reuse; ask for files only if there is no usable model. With no host session id, use a
-new page unless the user supplies a URL. Ask who can see a requested team page before sharing. The
-full UI is available with `golf live open --full` or `golf page prepare --full-ui`.
+If golf is not installed or the project is not initialized, follow [golf](../golf/SKILL.md)'s first
+steps first.
+
+Follow golf's first-frame route before composing a page. For a page request without new model files,
+use the current model and a page this session can reuse; ask for files only if there is no usable
+model. With no host session id, use a new page unless the user supplies a URL. Ask who can see a
+requested team page before sharing. The full UI is available with `golf live open --full` or
+`golf page prepare --full-ui`.
 
 ## Add what the task needs
 
@@ -42,9 +44,10 @@ full UI is available with `golf live open --full` or `golf page prepare --full-u
    a live feed.
 
 Keep the homepage in `pages/index.html`. Put additional pages in `pages/<name>/index.html`. Run
-`golf page prepare` after an edit. Its manifest maps each served path to its source file. Copy any
-additional components from `.golf/pages/components/` into the authored page directory. For static
-reports, see [offline starters](reference/offline-review-spin.md).
+`golf page prepare` after an edit. Publish exactly the files it returns; do not add runtime files by
+hand. Its manifest maps each served path to its source file. Copy any additional components from
+`.golf/pages/components/` into the authored page directory. For static reports, see
+[offline starters](reference/offline-review-spin.md).
 
 ## Evidence and conversation
 
