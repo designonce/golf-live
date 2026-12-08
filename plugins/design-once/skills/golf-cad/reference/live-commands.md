@@ -19,6 +19,9 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
   wake this session and whether that is confirmed (`agent`), whether the user has the page open, the
   active thread, and the events not yet delivered or answered. Models and history are kept per
   project across sessions. Resume a thread only if it belongs to this task.
+- `golf live status` also gives `last_displayed_models`: each model entry the user's stage or full
+  page shows, with its fingerprint, as `golf build` reports it. A matching fingerprint confirms the
+  user sees that build. `null` means the user has not opened a page yet; renders do not need one.
 - `golf live open` starts command routes, then the page. Its reply includes `stage_url` (default
   `url`), `full_page_url` (`--full` selects this as `url`), `browser_reachable`, `profile`,
   `hook_setup` when applicable, `command_routes`, `page_access`, `wake` and `next`. The local
@@ -113,16 +116,16 @@ discussing.
 - In Activity, the user can replay a note that has a model view. Give the note a short first line
   that names the inspection.
 - The user can change the page theme with the control beside the view cube.
-- `golf render` returns image paths. The live page (`golf live open`: the stage or the full page),
-  open and visible, draws every render of a model in the project, `--model` included, with the
-  script's display settings and part styles (`renderer` `cinema-js`, `source` `live page`). It draws
-  them out of sight; the user's view does not change. With no such page, or a model outside the
-  project, `golf render` fails and says why. Add `--cpu-fallback` to draw without the page: Cinema
-  JS in a headless Chrome, Chromium or Edge (`source` `headless browser`; set `GOLF_RENDER_BROWSER`
-  to choose one), or else golf_render on the CPU (`renderer` `golf_render`). `renderer.skipped` says
-  why each earlier renderer was not used. With a page that draws, `--cpu-fallback` changes nothing.
-  A live page you open in a headless browser also draws renders (`source` `headless live page`), but
-  it is not the user watching: `viewer_connected` stays false.
+- `golf render` returns image paths. Run it whenever you need images; it needs no page and no flag.
+  Cinema JS draws every render, `--model` included, with the script's display settings and part
+  styles: on a page the user has open (out of sight; their view does not change), else in golf's
+  headless browser. `golf live open` keeps one running; without it, `golf render` starts one for the
+  render. Which one drew the images does not matter: do not check, report it, or ask the user to
+  open a page for renders. A headless page never counts as the user watching.
+- Only where no browser can run, `golf render` fails and says why and how to fix it; that error
+  offers `--cpu-fallback` (golf_render on the CPU, whose images differ). Use it only after that
+  error. `golf live open --no-browser` or `GOLF_RENDER_BROWSER=none` turns golf's headless browser
+  off; `GOLF_RENDER_BROWSER` can also name the browser to use.
 
 ## 3. Ask in the model
 
@@ -163,7 +166,7 @@ they answer, post a progress note showing how their decision changes the model o
 - Use face IDs from the saved model that the link identifies.
 - Answer from the geometry (`golf inspect`, `golf contacts`), with every number's basis.
 - If `golf live open` says the page's files are missing, tell the user and work in the chat with
-  `golf render --cpu-fallback` images.
+  `golf render` images.
 
 `golf live close` also takes an optional `history_summary`, `presentation` or `links` alongside its
 JSON `summary`.

@@ -625,8 +625,7 @@ Images from `render` are drawn on the CPU by `Renderer.cpu()`; `Image.renderer` 
 `{"name": "golf_render"}`. `Renderer.unavailable()` draws none. `default_renderer()` takes `cpu` or
 `none` from `GOLF_RENDERER`, then `GOLF_LIVE_RENDERER`, else `cpu`. Use
 `set_default_renderer(renderer)` to replace it, or pass `renderer=` for one call. The `golf render`
-command draws on the live page instead, and uses golf_render only with `--cpu-fallback` (see
-[live commands](live-commands.md)).
+command draws with Cinema JS instead (see [live commands](live-commands.md)).
 
 To inspect a section, pass a plane or four numbers `[nx, ny, nz, d]` to
 `render(parts, section=...)`. Each plane keeps material where `n·p ≥ d`. Set `section_ghost=True` to

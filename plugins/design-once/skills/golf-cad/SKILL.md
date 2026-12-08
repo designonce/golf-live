@@ -27,9 +27,9 @@ For an existing project, read `pyproject.toml` to find its build entry and outpu
 
 3. Use `golf inspect plate --summary`, `golf features plate`, or `golf validate plate`. For a
    variant, add `--model build/thick`. Inspect IDs again after a rebuild. Render a selected face
-   with `golf render --part plate --highlight '<face ID>'`; the live page draws it, or add
-   `--cpu-fallback` when no page is open (see [live commands](reference/live-commands.md)). For
-   assemblies, use `golf contacts --within 0.5`. See [the modelling API](reference/api.md).
+   with `golf render --part plate --highlight '<face ID>'` (see
+   [live commands](reference/live-commands.md)). For assemblies, use `golf contacts --within 0.5`.
+   See [the modelling API](reference/api.md).
 
 4. Export STEP only when the user requests it. Use `golf export step` for the entire assembly. Add
    `--part plate` for a single part or `--model build/thick` for a variant.
