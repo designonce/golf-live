@@ -106,6 +106,9 @@ if (!explicit && presenter.model) {
 - The kernel reads a model for `viewer.inspect`, an instance's `info()`, the measure tool, a script,
   and `preloadKernel` (on by default). It also loads STEP and STL files. Drawing a transfer file,
   styles, `hidden`, notes and the camera do not use it.
+- If the kernel panics, the call throws an `Error` whose message starts with "golf panicked at", and
+  the kernel starts again on its next call. Kernel objects made before the panic then throw an error
+  that names a `stale object`: make them again.
 
 ## A separate page kernel
 

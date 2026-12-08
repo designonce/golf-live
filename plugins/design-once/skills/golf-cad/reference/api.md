@@ -550,6 +550,12 @@ gives each file's parts, warnings by kind and those counts, and `step_imports.js
 folder lists every warning with the STEP instance (`#n`) it names. A repaired part can still be
 valid: its validation report says.
 
+A STEP file with absurd sizes reads in seconds rather than hours: a length, radius or coordinate
+over 10 km is left out with a warning naming its instance, and a solid whose search for a nearest
+point on a surface examines more than 100,000 parts of it is left out with a warning. Pass
+`max_length=` (in millimetres) or `search_limit=` to `import_step_file` or `import_step` to change
+these limits for a file that needs it.
+
 `export_transfer(assembly, chord=0.1, angle=15.)` returns bytes containing exact geometry, meshes,
 shared definitions and local placements. Keep an explicit fork when comparing successive edits.
 
@@ -621,10 +627,11 @@ Set `views=["top", "front"]` to draw named views. Several views tile into one PN
 setting, it draws one iso view. `sheet=False` accepts one view only. If a section has no `views`,
 golf draws views towards the plane and at an angle. `path` also writes the PNG.
 
-`default_renderer()` makes one renderer using `GOLF_RENDERER`, then `GOLF_LIVE_RENDERER`, then
-`auto`. Use `set_default_renderer(renderer)` to replace it. Pass `renderer=` to replace it for one
-call. `Renderer.cpu()`, level a, is a fallback of last resort that can lack newer features; when
-`auto` gives it, `Image.renderer`'s `fallback` says why `gpu` and `software` did not start.
+Images from `render` are drawn on the CPU by `Renderer.cpu()`; `Image.renderer` is
+`{"name": "golf_render"}`. `Renderer.unavailable()` draws none. `default_renderer()` takes `cpu` or
+`none` from `GOLF_RENDERER`, then `GOLF_LIVE_RENDERER`, else `cpu`. Use
+`set_default_renderer(renderer)` to replace it, or pass `renderer=` for one call. The `golf render`
+command draws with Cinema JS instead (see [live commands](live-commands.md)).
 
 To inspect a section, pass a plane or four numbers `[nx, ny, nz, d]` to
 `render(parts, section=...)`. Each plane keeps material where `n·p ≥ d`. Set `section_ghost=True` to

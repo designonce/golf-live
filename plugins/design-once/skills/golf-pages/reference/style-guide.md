@@ -15,8 +15,9 @@ are optional for a custom entry; the session stage works without them.
 - Keep controls visibly bordered (`--border-control`), not only by a decorative hairline. Always
   pair status colour with a word such as Pass, Verify or Risk.
 - Use square frames, hard unblurred shadows, no gradients except the drafting grid, and no italic
-  text. `.golf/pages/style.css` supplies Space Grotesk for prose and IBM Plex Mono for measurements,
-  identifiers and part names. Do not shrink uppercase mono labels below `--text-micro`.
+  text. `.golf/pages/style.css` uses the system sans-serif font for prose and the system monospace
+  font for measurements, identifiers and part names; do not load web fonts from other hosts. Do not
+  shrink uppercase mono labels below `--text-micro`.
 - Check contrast in both light and dark modes. Honour `prefers-reduced-motion`; camera motion should
   convey a change of view, not decorate it.
 - For the offline review/spin layout, `.golf/pages/shared/layout.css` supplies the stage and panel

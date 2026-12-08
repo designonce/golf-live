@@ -19,6 +19,9 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
   wake this session and whether that is confirmed (`agent`), whether the user has the page open, the
   active thread, and the events not yet delivered or answered. Models and history are kept per
   project across sessions. Resume a thread only if it belongs to this task.
+- `golf live status` also gives `last_displayed_models`: each model entry the user's stage or full
+  page shows, with its fingerprint, as `golf build` reports it. A matching fingerprint confirms the
+  user sees that build. `null` means the user has not opened a page yet; renders do not need one.
 - `golf live open` starts command routes, then the page. Its reply includes `stage_url` (default
   `url`), `full_page_url` (`--full` selects this as `url`), `browser_reachable`, `profile`,
   `hook_setup` when applicable, `command_routes`, `page_access`, `wake` and `next`. The local
@@ -64,7 +67,8 @@ answers in chat. See [golf-pages](../../golf-pages/SKILL.md) for page compositio
   `title` and a line about the work. Keep the thread open across related chat turns.
 - `golf live message` replies with the thread number and whether it added a note; a new thread reply
   also includes `viewer_connected`. `golf live close` replies with the closed thread number,
-  question indexes, `viewer_connected` and warnings. Use `golf live status` for the full history.
+  question indexes, `viewer_connected` and warnings. `viewer_connected` is true only for a page in a
+  browser the user sees, never a headless one. Use `golf live status` for the full history.
 - `golf live message` and `golf live close` read JSON from a file (`golf live message note.json`) or
   from standard input, never from shell arguments. `message` requires `message` (text); optional
   fields are `title` (when opening or first naming a thread golf opened as "Commands"),
@@ -112,8 +116,16 @@ discussing.
 - In Activity, the user can replay a note that has a model view. Give the note a short first line
   that names the inspection.
 - The user can change the page theme with the control beside the view cube.
-- `golf render` draws the saved model and returns the image paths. You can run it with the page
-  closed.
+- `golf render` returns image paths. Run it whenever you need images; it needs no page and no flag.
+  Cinema JS draws every render, `--model` included, with the script's display settings and part
+  styles: on a page the user has open (out of sight; their view does not change), else in golf's
+  headless browser. `golf live open` keeps one running; without it, `golf render` starts one for the
+  render. Which one drew the images does not matter: do not check, report it, or ask the user to
+  open a page for renders. A headless page never counts as the user watching.
+- Only where no browser can run, `golf render` fails and says why and how to fix it; that error
+  offers `--cpu-fallback` (golf_render on the CPU, whose images differ). Use it only after that
+  error. `golf live open --no-browser` or `GOLF_RENDER_BROWSER=none` turns golf's headless browser
+  off; `GOLF_RENDER_BROWSER` can also name the browser to use.
 
 ## 3. Ask in the model
 

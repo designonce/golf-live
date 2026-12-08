@@ -1,17 +1,17 @@
 {
-  "version": "0.1.0.dev20261208012155",
+  "version": "0.1.0.dev20261208224939",
   "build_id": {
-    "linux": "b8b352c0037190f33fdabbe0e15eb765",
-    "windows": "11f90693162dc794553dfded1fa9adc2"
+    "linux": "6d1c313d599e3187f1c6438ee0cf11f3",
+    "windows": "14c39e0526e7c3cb0b8250ca7bf6a415"
   },
   "channel": "nightly",
   "protocol": "6",
-  "install": "python scripts/wheel_cache.py 0.1.0.dev20261208012155 --install --index https://designonce.github.io/golf-live/nightly/simple/",
-  "fallback_release": "https://api.github.com/repos/designonce/golf-live/releases/tags/v0.1.0.dev20261208012155",
-  "commit": "21fcb03ecfef9199c76814575411d235e8ad41eb",
+  "install": "python scripts/wheel_cache.py 0.1.0.dev20261208224939 --install --index https://designonce.github.io/golf-live/nightly/simple/",
+  "fallback_release": "https://api.github.com/repos/designonce/golf-live/releases/tags/v0.1.0.dev20261208224939",
+  "commit": "4e441d578daedc2d8d60e1a64f5947f6d352ccbe",
   "npm": {
-    "version": "0.1.0-dev.20261208012155",
-    "cinema": "@design-once/cinema-js@0.1.0-dev.20261208012155",
-    "kernel": "@design-once/golf-js@0.1.0-dev.20261208012155"
+    "version": "0.1.0-dev.20261208224939",
+    "cinema": "@design-once/cinema-js@0.1.0-dev.20261208224939",
+    "kernel": "@design-once/golf-js@0.1.0-dev.20261208224939"
   }
 }
