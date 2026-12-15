@@ -1,4 +1,19 @@
 {
   "name": "golf-live",
-  "plugins": []
+  "plugins": [
+    {
+      "name": "design-once-revision-slider-compare",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/designonce/golf-live.git",
+        "path": "plugins/design-once",
+        "ref": "plugin/branch-revision-slider-compare"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
 }
