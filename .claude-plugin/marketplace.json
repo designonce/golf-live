@@ -3,11 +3,8 @@
   "owner": {
     "name": "Design Once"
   },
-  "plugins": [
-    {
-      "name": "design-once",
-      "source": "./plugins/design-once",
-      "description": "Ships skills for CAD work and installs or updates golf, the CAD command for agents."
-    }
-  ]
+  "metadata": {
+    "description": "Temporary golf branch plugins."
+  },
+  "plugins": []
 }
