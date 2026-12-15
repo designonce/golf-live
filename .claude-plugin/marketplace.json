@@ -16,6 +16,16 @@
         "ref": "plugin/branch-measure-selection"
       },
       "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf."
+    },
+    {
+      "name": "design-once-passive-live",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/designonce/golf-live.git",
+        "path": "plugins/design-once",
+        "ref": "plugin/branch-passive-live"
+      },
+      "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf."
     }
   ]
 }
