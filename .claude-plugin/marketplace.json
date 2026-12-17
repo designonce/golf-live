@@ -16,16 +16,6 @@
         "ref": "plugin/branch-artifact-ready-tool-inputs"
       },
       "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf."
-    },
-    {
-      "name": "design-once-cinema-js-comparison-uis",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/designonce/golf-live.git",
-        "path": "plugins/design-once",
-        "ref": "plugin/branch-cinema-js-comparison-uis"
-      },
-      "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf."
     }
   ]
 }
