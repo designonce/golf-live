@@ -2,6 +2,20 @@
   "name": "golf-live",
   "plugins": [
     {
+      "name": "design-once-artifact-ready-tool-inputs",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/designonce/golf-live.git",
+        "path": "plugins/design-once",
+        "ref": "plugin/branch-artifact-ready-tool-inputs"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "design-once-cinema-js-comparison-uis",
       "source": {
         "source": "git-subdir",
