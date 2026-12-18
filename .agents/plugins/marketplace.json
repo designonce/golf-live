@@ -2,6 +2,20 @@
   "name": "golf-live",
   "plugins": [
     {
+      "name": "design-once-artifact-part-changes",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/designonce/golf-live.git",
+        "path": "plugins/design-once",
+        "ref": "plugin/branch-artifact-part-changes"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "design-once-golf-stable-selection-ids",
       "source": {
         "source": "git-subdir",

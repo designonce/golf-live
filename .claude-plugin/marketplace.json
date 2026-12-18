@@ -8,6 +8,16 @@
   },
   "plugins": [
     {
+      "name": "design-once-artifact-part-changes",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/designonce/golf-live.git",
+        "path": "plugins/design-once",
+        "ref": "plugin/branch-artifact-part-changes"
+      },
+      "description": "CAD modelling, STEP import, measurement, review, and live 3D views with golf."
+    },
+    {
       "name": "design-once-golf-stable-selection-ids",
       "source": {
         "source": "git-subdir",
